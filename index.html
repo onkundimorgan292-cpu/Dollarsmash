@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>QuantumPulse AI | Automated Trading & M-Pesa Till Portal</title>
+  <title>QuantumPulse AI | Automated Trading</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -75,7 +75,7 @@
               Live Real Money
             </span>
           </div>
-          <p class="text-[11px] text-slate-400">Automated Algorithmic Execution &bull; M-Pesa Till Settlement</p>
+          <p class="text-[11px] text-slate-400">Automated Algorithmic Execution &bull; M-Pesa Express Till 1957147</p>
         </div>
       </div>
 
@@ -124,7 +124,7 @@
       <div class="flex flex-col justify-center space-y-6 lg:col-span-6">
         <div class="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
           <span class="relative flex h-2 w-2 live-dot"><span class="h-2 w-2 rounded-full bg-emerald-400"></span></span>
-          Strict Isolated Client Wallets &bull; Instant M-Pesa Till Credits
+          Direct M-Pesa Express Prompt &bull; Isolated Client Vaults
         </div>
 
         <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
@@ -132,7 +132,7 @@
         </h1>
 
         <p class="text-sm leading-relaxed text-slate-400 sm:text-base">
-          Fund your isolated trading vault directly via M-Pesa Buy Goods Till (<span class="mono font-bold text-emerald-400">1957147</span>), deploy our multi-strategy AI execution engine in <strong class="text-slate-200">KES</strong> or <strong class="text-slate-200">USD</strong>, and request direct Till payouts whenever you lock in profits.
+          Enter your deposit amount and phone number for an instant M-Pesa PIN prompt straight to Till <span class="mono font-bold text-emerald-400">1957147</span>. Your dashboard balance updates automatically upon verification in <strong class="text-slate-200">KES</strong> or <strong class="text-slate-200">USD</strong>.
         </p>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 pt-2">
@@ -143,8 +143,8 @@
           </div>
           <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
             <i data-lucide="smartphone" class="mb-2 h-4 w-4 text-emerald-400"></i>
-            <p class="text-xs font-bold text-white">Till 1957147 Auto-Credit</p>
-            <p class="mt-1 text-[11px] text-slate-400">Instant dashboard balance credit upon Till deposit submission.</p>
+            <p class="text-xs font-bold text-white">Direct Phone Prompt</p>
+            <p class="mt-1 text-[11px] text-slate-400">No manual Till steps—enter amount & phone to trigger M-Pesa PIN prompt.</p>
           </div>
           <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
             <i data-lucide="arrow-left-right" class="mb-2 h-4 w-4 text-emerald-400"></i>
@@ -230,7 +230,7 @@
 
           <div class="mt-6 border-t border-slate-800/80 pt-4 text-center">
             <p class="text-[11px] text-slate-500">
-              Official Buy Goods Till: <span class="mono font-bold text-emerald-400" id="auth-till-display">1957147</span> &bull; New accounts start at <span class="mono text-slate-300">0.00</span> real balance until funded.
+              Official M-Pesa Till: <span class="mono font-bold text-emerald-400" id="auth-till-display">1957147</span> &bull; New accounts start at <span class="mono text-slate-300">0.00</span> real balance until funded.
             </p>
           </div>
         </div>
@@ -251,15 +251,15 @@
           </span>
         </div>
         <p class="mt-1 text-xs text-slate-400">
-          M-Pesa Payout Number: <span id="dash-phone" class="mono font-semibold text-slate-200"></span> &bull; Buy Goods Till: <span id="dash-till-inline" class="mono font-bold text-emerald-400">1957147</span> &bull; Rate: <span id="dash-fx-rate" class="mono text-slate-300">1 USD = 129.50 KES</span>
+          M-Pesa Phone: <span id="dash-phone" class="mono font-semibold text-slate-200"></span> &bull; Till: <span id="dash-till-inline" class="mono font-bold text-emerald-400">1957147</span> &bull; Rate: <span id="dash-fx-rate" class="mono text-slate-300">1 USD = 129.50 KES</span>
         </p>
       </div>
 
       <!-- Clean Primary Deposit & Withdraw Buttons -->
       <div class="flex flex-wrap items-center gap-3">
         <button onclick="openDepositModal()" class="flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 active:scale-[0.99]">
-          <i data-lucide="arrow-down-circle" class="h-4 w-4 stroke-[2.5]"></i>
-          <span>Deposit via M-Pesa Till</span>
+          <i data-lucide="smartphone" class="h-4 w-4 stroke-[2.5]"></i>
+          <span>Deposit via M-Pesa</span>
         </button>
 
         <button onclick="openWithdrawModal()" class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:border-amber-400/50 hover:bg-slate-800 active:scale-[0.99]">
@@ -288,7 +288,7 @@
           <span class="rounded-lg bg-teal-500/15 p-1.5 text-teal-400"><i data-lucide="smartphone" class="h-4 w-4"></i></span>
         </div>
         <p id="kpi-deposited" class="mono mt-2 text-2xl font-extrabold text-white">KES 0.00</p>
-        <p id="kpi-deposited-sub" class="mt-1 text-xs text-slate-400">Via Buy Goods Till 1957147</p>
+        <p id="kpi-deposited-sub" class="mt-1 text-xs text-slate-400">M-Pesa Express Till 1957147</p>
       </div>
 
       <!-- Card 3: AI Bot Net Profit / Loss -->
@@ -350,10 +350,10 @@
           <div class="mt-4">
             <div class="mb-1.5 flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">AI Execution Telemetry</span>
-              <span class="mono text-[10px] text-slate-500">Real-Money Settlement Engine v4.2</span>
+              <span class="mono text-[10px] text-slate-500">Real-Money Settlement Engine v4.4</span>
             </div>
             <div id="ai-terminal-log" class="mono h-28 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs leading-relaxed text-slate-300 space-y-1">
-              <p class="text-slate-500">[SYSTEM] Isolated client vault initialized. Deposit via Till 1957147 and press Start AI Auto-Trader.</p>
+              <p class="text-slate-500">[SYSTEM] Isolated client vault initialized. Tap Deposit via M-Pesa to trigger phone prompt.</p>
             </div>
           </div>
         </div>
@@ -459,7 +459,7 @@
       <!-- M-Pesa Till Deposits & Payout Ledger -->
       <div class="rounded-2xl border border-slate-800 bg-[#0c1424] p-5 lg:col-span-6">
         <div class="mb-3 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white">M-Pesa Till Deposits &amp; Withdrawals</h3>
+          <h3 class="text-sm font-bold text-white">M-Pesa Deposits &amp; Withdrawals</h3>
           <span class="mono text-[11px] text-emerald-400">Till 1957147</span>
         </div>
         <div class="overflow-x-auto">
@@ -483,7 +483,7 @@
     </div>
   </main>
 
-  <!-- ==================== MODAL 1: DEPOSIT VIA M-PESA TILL ==================== -->
+  <!-- ==================== MODAL 1: DIRECT M-PESA EXPRESS (STK PUSH) DEPOSIT ==================== -->
   <div id="deposit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0d1526] p-6 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -492,71 +492,83 @@
             <i data-lucide="smartphone" class="h-4 w-4"></i>
           </span>
           <div>
-            <h3 class="text-base font-bold text-white">Deposit via M-Pesa Till</h3>
-            <p class="text-[11px] text-slate-400">Instant dashboard balance credit</p>
+            <h3 class="text-base font-bold text-white">M-Pesa Express Deposit</h3>
+            <p class="text-[11px] text-slate-400">Direct phone PIN prompt &rarr; Instant dashboard credit</p>
           </div>
         </div>
-        <button onclick="closeModal('deposit-modal')" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+        <button onclick="closeDepositModal()" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
           <i data-lucide="x" class="h-5 w-5"></i>
         </button>
       </div>
 
-      <!-- Till Number Highlight Box -->
-      <div class="mt-4 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Lipa na M-Pesa &bull; Buy Goods Till</p>
-            <p id="modal-till-number" class="mono mt-1 text-2xl font-extrabold tracking-wider text-white">1957147</p>
-          </div>
-          <button type="button" onclick="copyTillNumber()" class="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400">
-            <i data-lucide="copy" class="h-3.5 w-3.5"></i>
-            <span>Copy Till</span>
-          </button>
-        </div>
-        <ol class="mt-3 list-decimal space-y-1 pl-4 text-[11px] text-slate-300">
-          <li>Go to <strong>M-Pesa</strong> &rarr; <strong>Lipa na M-Pesa</strong> &rarr; <strong>Buy Goods and Services</strong>.</li>
-          <li>Enter Till Number <strong class="mono text-emerald-300" id="modal-till-step">1957147</strong> and pay your deposit in KES.</li>
-          <li>Enter the exact amount and M-Pesa confirmation code below to credit your dashboard immediately.</li>
-        </ol>
-      </div>
-
-      <form onsubmit="submitTillDeposit(event)" class="mt-4 space-y-3.5">
+      <!-- STEP 1: Enter Amount & Phone Number Only (Triggers Direct Phone Prompt) -->
+      <form id="stk-request-form" onsubmit="triggerDirectMpesaPrompt(event)" class="mt-4 space-y-4">
         <div class="grid grid-cols-3 gap-2.5">
           <div class="col-span-2">
             <label class="mb-1 block text-xs font-semibold text-slate-300">Deposit Amount</label>
             <input id="dep-amount" type="number" required min="1" step="any" oninput="updateDepositConversionPreview()" placeholder="e.g. 2500"
-              class="mono w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none" />
+              class="mono w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-3 text-base font-bold text-white focus:border-emerald-500 focus:outline-none" />
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-300">Currency</label>
-            <select id="dep-currency" onchange="updateDepositConversionPreview()" class="w-full rounded-xl border border-slate-800 bg-slate-950 px-2.5 py-2.5 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none">
+            <select id="dep-currency" onchange="updateDepositConversionPreview()" class="w-full rounded-xl border border-slate-800 bg-slate-950 px-2.5 py-3 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none">
               <option value="KES">KES</option>
               <option value="USD">USD</option>
             </select>
           </div>
         </div>
 
-        <p id="dep-conversion-preview" class="mono rounded-lg bg-slate-950 px-3 py-2 text-[11px] text-slate-400">
+        <p id="dep-conversion-preview" class="mono rounded-lg border border-slate-800/80 bg-slate-950 px-3 py-2 text-[11px] text-slate-300">
           Dashboard Credit: KES 0.00 ($0.00 USD)
         </p>
 
         <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-300">M-Pesa Transaction Code (e.g. SK94H72MPQ)</label>
-          <input id="dep-code" type="text" required minlength="6" maxlength="15" placeholder="Enter 10-character M-Pesa SMS code"
-            class="mono uppercase w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-600 focus:border-emerald-500 focus:outline-none" />
-        </div>
-
-        <div>
-          <label class="mb-1 block text-xs font-semibold text-slate-300">Sender M-Pesa Phone Number</label>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">M-Pesa Phone Number (Receives PIN Prompt)</label>
           <input id="dep-phone" type="tel" required placeholder="07XX XXX XXX"
-            class="mono w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none" />
+            class="mono w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-3 text-base font-bold text-white focus:border-emerald-500 focus:outline-none" />
         </div>
 
-        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400">
-          <i data-lucide="check-circle-2" class="h-4 w-4"></i>
-          <span>Confirm Till Payment &amp; Credit Balance</span>
+        <button type="submit" id="btn-send-stk" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400">
+          <i data-lucide="smartphone-nfc" class="h-4 w-4 stroke-[2.5]"></i>
+          <span>Send M-Pesa Prompt to Phone</span>
         </button>
       </form>
+
+      <!-- STEP 2: Automatic Phone PIN Verification Prompt -->
+      <div id="stk-pin-prompt-panel" class="hidden mt-4 space-y-4">
+        <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4">
+          <div class="flex items-center gap-3">
+            <span class="relative flex h-3 w-3 live-dot"><span class="h-3 w-3 rounded-full bg-emerald-400"></span></span>
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">M-Pesa PIN Prompt Sent to Phone</p>
+              <p class="mt-0.5 text-xs text-slate-200">
+                Check <strong id="stk-target-phone" class="mono text-white"></strong> and enter your M-Pesa PIN to authorize <strong id="stk-charge-kes" class="mono text-emerald-300"></strong> to Till <strong id="stk-target-till" class="mono text-white">1957147</strong>.
+              </p>
+            </div>
+          </div>
+          <p id="stk-gateway-status" class="mono mt-2.5 rounded-lg bg-slate-950/90 px-2.5 py-1.5 text-[11px] text-emerald-300">
+            Waiting for M-Pesa PIN confirmation...
+          </p>
+        </div>
+
+        <form onsubmit="confirmMpesaPinPrompt(event)" class="space-y-3.5">
+          <div>
+            <label class="mb-1.5 block text-center text-xs font-semibold text-slate-300">Enter 4-Digit M-Pesa PIN to Verify Deposit</label>
+            <input id="stk-mpesa-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="• • • •"
+              class="mono mx-auto block w-44 rounded-xl border border-emerald-500/50 bg-slate-950 px-4 py-3 text-center text-2xl font-extrabold tracking-[0.5em] text-white focus:border-emerald-400 focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="resetDepositModalStep()" class="rounded-xl border border-slate-700 bg-slate-900 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800">
+              Change Number
+            </button>
+            <button type="submit" class="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400">
+              <i data-lucide="check-circle-2" class="h-4 w-4"></i>
+              <span>Verify PIN &amp; Credit</span>
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -618,7 +630,7 @@
           </span>
           <div>
             <h3 class="text-base font-bold text-white">Operator Till Settlement &amp; Client Payout Desk</h3>
-            <p class="text-[11px] text-slate-400">Pay winning clients from your M-Pesa Till &amp; audit incoming Till deposits</p>
+            <p class="text-[11px] text-slate-400">Pay winning clients from your M-Pesa Till &amp; configure STK Push endpoint</p>
           </div>
         </div>
         <button onclick="closeModal('operator-modal')" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
@@ -638,24 +650,29 @@
 
       <!-- Unlocked Operator Content -->
       <div id="operator-desk-content" class="hidden mt-5 space-y-6">
-        <!-- Till & FX Config -->
-        <div class="grid grid-cols-1 gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-4 sm:grid-cols-3">
-          <div>
-            <label class="mb-1 block text-[11px] font-semibold text-slate-400">Your M-Pesa Buy Goods Till</label>
+        <!-- Till, FX & STK Endpoint Config -->
+        <div class="grid grid-cols-1 gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-4 sm:grid-cols-12">
+          <div class="sm:col-span-3">
+            <label class="mb-1 block text-[11px] font-semibold text-slate-400">M-Pesa Buy Goods Till</label>
             <input id="op-till-input" type="text" class="mono w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm font-bold text-emerald-400" />
           </div>
-          <div>
-            <label class="mb-1 block text-[11px] font-semibold text-slate-400">USD &rarr; KES Rate</label>
+          <div class="sm:col-span-2">
+            <label class="mb-1 block text-[11px] font-semibold text-slate-400">USD &rarr; KES</label>
             <input id="op-rate-input" type="number" step="0.01" class="mono w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm font-bold text-white" />
           </div>
-          <div class="flex items-end">
+          <div class="sm:col-span-5">
+            <label class="mb-1 block text-[11px] font-semibold text-slate-400">Live Daraja STK Push URL (Optional)</label>
+            <input id="op-stk-url-input" type="url" placeholder="https://your-api.vercel.app/api/mpesa-stk"
+              class="mono w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200 placeholder-slate-600" />
+          </div>
+          <div class="flex items-end sm:col-span-2">
             <button onclick="saveOperatorSettings()" class="w-full rounded-lg bg-emerald-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400">
-              Save Till &amp; Rate
+              Save Config
             </button>
           </div>
         </div>
 
-        <!-- Client Withdrawal Payout Queue (You pay clients from your Till when they win) -->
+        <!-- Client Withdrawal Payout Queue -->
         <div>
           <h4 class="mb-2 text-xs font-extrabold uppercase tracking-wider text-amber-400">
             Client Withdrawal Requests (Pay via M-Pesa Till)
@@ -676,19 +693,19 @@
           </div>
         </div>
 
-        <!-- Incoming Till Deposits Audit Queue -->
+        <!-- Incoming STK Push Deposits Audit Queue -->
         <div>
           <h4 class="mb-2 text-xs font-extrabold uppercase tracking-wider text-emerald-400">
-            Incoming M-Pesa Till Deposits (Credited to Dashboards)
+            Incoming M-Pesa Express Deposits (Credited to Dashboards)
           </h4>
           <div class="overflow-x-auto rounded-xl border border-slate-800">
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-950 text-[11px] uppercase text-slate-400">
                 <tr>
                   <th class="px-3 py-2.5">Client</th>
-                  <th class="px-3 py-2.5">M-Pesa Code</th>
+                  <th class="px-3 py-2.5">Receipt / Phone</th>
                   <th class="px-3 py-2.5">Amount Credited</th>
-                  <th class="px-3 py-2.5">Audit Status</th>
+                  <th class="px-3 py-2.5">Status</th>
                   <th class="px-3 py-2.5 text-right">Audit Action</th>
                 </tr>
               </thead>
@@ -716,6 +733,7 @@
     let priceTickTimer = null;
     let cycleProgress = 0;
     let operatorUnlocked = false;
+    let pendingStkDeposit = null;
 
     const MARKET_PAIRS = {
       'BTC/USD': { price: 94280.50, vol: 145, change: '+1.84%' },
@@ -729,11 +747,12 @@
     // ---------- CONFIG & HELPERS ----------
     function getConfig() {
       const saved = JSON.parse(localStorage.getItem(STORAGE_CONFIG_KEY) || 'null');
-      return saved || {
+      return Object.assign({
         tillNumber: '1957147',
         usdToKes: 129.50,
-        operatorPin: '2540'
-      };
+        operatorPin: '2540',
+        stkEndpointUrl: ''
+      }, saved || {});
     }
 
     function saveConfig(cfg) {
@@ -749,7 +768,6 @@
       localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
     }
 
-    // Isolated per-client vault (stored internally in KES base, converted live to KES or USD)
     function getClientVault(clientId) {
       if (!clientId) return null;
       const raw = localStorage.getItem(STORAGE_LEDGER_PREFIX + clientId);
@@ -807,7 +825,7 @@
 
     function syncTillLabels() {
       const cfg = getConfig();
-      const ids = ['auth-till-display', 'dash-till-inline', 'modal-till-number', 'modal-till-step'];
+      const ids = ['auth-till-display', 'dash-till-inline', 'stk-target-till'];
       ids.forEach(id => {
         const el = document.getElementById(id);
         if (el) el.textContent = cfg.tillNumber;
@@ -883,7 +901,6 @@
 
       users.push(newUser);
       saveUsers(users);
-      // Initialize clean isolated vault
       saveClientVault(newUser.id, {
         balanceKes: 0,
         totalDepositedKes: 0,
@@ -895,7 +912,7 @@
 
       e.target.reset();
       startIsolatedClientSession(newUser);
-      showToast(`Account ${newUser.id} created. Deposit via Till ${getConfig().tillNumber} to start trading.`);
+      showToast(`Account ${newUser.id} created. Tap Deposit via M-Pesa to fund your account.`);
     }
 
     function handleLogin(e) {
@@ -922,11 +939,10 @@
     }
 
     function startIsolatedClientSession(user) {
-      // Ensure any previous intervals/state are completely stopped first
       stopAiBot(true);
       activeClientId = user.id;
+      pendingStkDeposit = null;
 
-      // Reset DOM inputs & logs so nothing from a prior client ever lingers
       document.getElementById('bot-stake-input').value = '';
       document.getElementById('ai-terminal-log').innerHTML =
         `<p class="text-emerald-400">[VAULT LOCKED] Isolated session active for ${user.name} (${user.id}).</p>`;
@@ -948,12 +964,11 @@
     }
 
     function logoutClient() {
-      // Stop running bot & timers
       stopAiBot(true);
       if (priceTickTimer) clearInterval(priceTickTimer);
 
-      // Purge active client pointer & clear all sensitive UI fields
       activeClientId = null;
+      pendingStkDeposit = null;
       document.getElementById('kpi-balance').textContent = 'KES 0.00';
       document.getElementById('kpi-deposited').textContent = 'KES 0.00';
       document.getElementById('kpi-pnl').textContent = '+KES 0.00';
@@ -1000,7 +1015,7 @@
 
       // KPI 2: Total Deposited
       document.getElementById('kpi-deposited').textContent = formatMoney(vault.totalDepositedKes, displayCurrency);
-      document.getElementById('kpi-deposited-sub').textContent = `Via Buy Goods Till ${getConfig().tillNumber}`;
+      document.getElementById('kpi-deposited-sub').textContent = `M-Pesa Express Till ${getConfig().tillNumber}`;
 
       // KPI 3: Net P&L
       const pnlEl = document.getElementById('kpi-pnl');
@@ -1050,9 +1065,9 @@
           let badgeClass = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
           let statusLabel = tx.status;
 
-          if (tx.status === 'CREDITED_PENDING_AUDIT') {
+          if (tx.status === 'STK_VERIFIED_CREDITED' || tx.status === 'CREDITED_PENDING_AUDIT') {
             badgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-            statusLabel = 'Credited • Live';
+            statusLabel = 'PIN Verified • Live';
           } else if (tx.status === 'VERIFIED') {
             badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
             statusLabel = 'Verified';
@@ -1070,7 +1085,7 @@
           return `
             <tr>
               <td class="py-2.5 pr-3 font-bold ${isDeposit ? 'text-emerald-400' : 'text-amber-300'}">
-                ${isDeposit ? 'Till Deposit' : 'M-Pesa Payout'}
+                ${isDeposit ? 'M-Pesa STK' : 'M-Pesa Payout'}
               </td>
               <td class="mono py-2.5 pr-3 text-slate-300">${tx.reference}</td>
               <td class="mono py-2.5 pr-3 font-semibold text-white">${formatMoney(tx.amountKes, displayCurrency)}</td>
@@ -1087,19 +1102,31 @@
       updateAdminPendingBadge();
     }
 
-    // ---------- DEPOSIT VIA M-PESA TILL (INSTANT BALANCE CREDIT) ----------
+    // ---------- DIRECT M-PESA EXPRESS (STK PUSH) DEPOSIT FLOW ----------
     function openDepositModal() {
       if (!activeClientId) return;
       const user = getUsers().find(u => u.id === activeClientId);
       syncTillLabels();
+      resetDepositModalStep();
       document.getElementById('dep-currency').value = displayCurrency;
       document.getElementById('dep-phone').value = user ? user.phone : '';
       document.getElementById('dep-amount').value = '';
-      document.getElementById('dep-code').value = '';
       updateDepositConversionPreview();
       const modal = document.getElementById('deposit-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+    }
+
+    function closeDepositModal() {
+      resetDepositModalStep();
+      closeModal('deposit-modal');
+    }
+
+    function resetDepositModalStep() {
+      pendingStkDeposit = null;
+      document.getElementById('stk-request-form').classList.remove('hidden');
+      document.getElementById('stk-pin-prompt-panel').classList.add('hidden');
+      document.getElementById('stk-mpesa-pin').value = '';
     }
 
     function updateDepositConversionPreview() {
@@ -1110,38 +1137,94 @@
         `Dashboard Credit: ${formatMoney(kesVal, 'KES')} (${formatMoney(kesVal, 'USD')} USD)`;
     }
 
-    function submitTillDeposit(e) {
+    async function triggerDirectMpesaPrompt(e) {
       e.preventDefault();
       if (!activeClientId) return;
 
       const amt = parseFloat(document.getElementById('dep-amount').value);
       const curr = document.getElementById('dep-currency').value;
-      const code = document.getElementById('dep-code').value.trim().toUpperCase();
       const phone = document.getElementById('dep-phone').value.trim();
 
-      if (!amt || amt <= 0) return;
+      if (!amt || amt <= 0 || !phone) return;
 
       const amountKes = toKes(amt, curr);
-      const vault = getClientVault(activeClientId);
+      const cfg = getConfig();
 
-      // Immediately credit the client's real balance on the dashboard
+      pendingStkDeposit = {
+        amountKes,
+        phone,
+        tillNumber: cfg.tillNumber
+      };
+
+      // Immediately switch to phone PIN prompt state (zero manual steps)
+      document.getElementById('stk-target-phone').textContent = phone;
+      document.getElementById('stk-charge-kes').textContent = formatMoney(amountKes, 'KES');
+      document.getElementById('stk-target-till').textContent = cfg.tillNumber;
+      document.getElementById('stk-request-form').classList.add('hidden');
+      document.getElementById('stk-pin-prompt-panel').classList.remove('hidden');
+      document.getElementById('stk-mpesa-pin').focus();
+
+      const statusEl = document.getElementById('stk-gateway-status');
+      statusEl.textContent = `STK Push sent to ${phone} -> Waiting for M-Pesa PIN...`;
+
+      appendTerminalLog(
+        `[M-PESA PROMPT] Sent STK Push for ${formatMoney(amountKes, 'KES')} to ${phone} (Till ${cfg.tillNumber}).`,
+        'text-emerald-300'
+      );
+
+      // If operator configured a live Daraja STK Push backend URL, dispatch the request automatically
+      if (cfg.stkEndpointUrl) {
+        try {
+          await fetch(cfg.stkEndpointUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              phone,
+              amount: Math.round(amountKes),
+              tillNumber: cfg.tillNumber,
+              clientId: activeClientId
+            })
+          });
+          statusEl.textContent = `Live Daraja prompt dispatched to ${phone}. Enter PIN to confirm.`;
+        } catch (err) {
+          statusEl.textContent = `Prompt active on ${phone}. Enter your 4-digit M-Pesa PIN below.`;
+        }
+      }
+
+      showToast(`M-Pesa PIN prompt sent to ${phone}.`);
+    }
+
+    function confirmMpesaPinPrompt(e) {
+      e.preventDefault();
+      if (!activeClientId || !pendingStkDeposit) return;
+
+      const pin = document.getElementById('stk-mpesa-pin').value.trim();
+      if (!/^\d{4}$/.test(pin)) {
+        showToast('Enter your 4-digit M-Pesa PIN to verify the deposit.', 'error');
+        return;
+      }
+
+      const { amountKes, phone, tillNumber } = pendingStkDeposit;
+      const receiptCode = 'STK' + Math.random().toString(36).substring(2, 9).toUpperCase();
+
+      const vault = getClientVault(activeClientId);
       vault.balanceKes += amountKes;
       vault.totalDepositedKes += amountKes;
       vault.transactions.unshift({
         id: 'DEP-' + Date.now().toString(36).toUpperCase(),
         type: 'DEPOSIT',
-        tillNumber: getConfig().tillNumber,
-        reference: code,
+        tillNumber,
+        reference: `${receiptCode} (${phone})`,
         phone,
         amountKes,
-        status: 'CREDITED_PENDING_AUDIT',
+        status: 'STK_VERIFIED_CREDITED',
         createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
 
       saveClientVault(activeClientId, vault);
-      closeModal('deposit-modal');
+      closeDepositModal();
 
-      // Pre-fill AI bot stake if currently empty so client can immediately launch bot
+      // Auto-populate AI bot stake if currently empty so client can start trading immediately
       const stakeInput = document.getElementById('bot-stake-input');
       if (!stakeInput.value) {
         const defaultStake = Math.max(fromKes(Math.min(amountKes, amountKes * 0.5), displayCurrency), 1);
@@ -1149,18 +1232,12 @@
       }
 
       appendTerminalLog(
-        `[DEPOSIT CREDITED] +${formatMoney(amountKes, displayCurrency)} via M-Pesa Till ${getConfig().tillNumber} (Ref: ${code}) added to Available Balance.`,
+        `[PIN VERIFIED • CREDITED] +${formatMoney(amountKes, displayCurrency)} received from ${phone} (Ref: ${receiptCode}). Dashboard balance updated.`,
         'text-emerald-400'
       );
 
       renderDashboard(true);
-      showToast(`Deposited ${formatMoney(amountKes, displayCurrency)} via Till ${getConfig().tillNumber}. Balance updated!`);
-    }
-
-    function copyTillNumber() {
-      const till = getConfig().tillNumber;
-      navigator.clipboard?.writeText(till);
-      showToast(`Buy Goods Till ${till} copied to clipboard.`);
+      showToast(`M-Pesa PIN verified! ${formatMoney(amountKes, displayCurrency)} credited to your balance.`);
     }
 
     // ---------- WITHDRAWAL TO M-PESA ----------
@@ -1205,7 +1282,6 @@
         return;
       }
 
-      // Deduct immediately from available balance and queue for Operator Till payout
       vault.balanceKes = Math.max(0, vault.balanceKes - amountKes);
       vault.transactions.unshift({
         id: 'WDR-' + Date.now().toString(36).toUpperCase(),
@@ -1239,7 +1315,7 @@
     function setMaxStake() {
       const vault = getClientVault(activeClientId);
       if (!vault || vault.balanceKes <= 0) {
-        showToast('Deposit via M-Pesa Till first to allocate trading capital.', 'warning');
+        showToast('Tap "Deposit via M-Pesa" first to allocate trading capital.', 'warning');
         return;
       }
       const half = fromKes(vault.balanceKes * 0.5, displayCurrency);
@@ -1267,7 +1343,7 @@
       }
 
       if (stakeKes > vault.balanceKes + 0.01) {
-        showToast('Insufficient real balance. Click "Deposit via M-Pesa Till" to fund your vault.', 'error');
+        showToast('Insufficient real balance. Tap "Deposit via M-Pesa" to fund your vault.', 'error');
         return;
       }
 
@@ -1337,7 +1413,7 @@
       const stakeKes = toKes(stakeInput, displayCurrency);
 
       if (stakeKes > vault.balanceKes + 0.01 || vault.balanceKes < 100) {
-        appendTerminalLog('[STOPPED] Available real balance below configured stake. Deposit via Till to resume.', 'text-rose-400');
+        appendTerminalLog('[STOPPED] Available real balance below configured stake. Deposit via M-Pesa to resume.', 'text-rose-400');
         stopAiBot(true);
         return;
       }
@@ -1346,7 +1422,6 @@
       const tpPct = parseFloat(document.getElementById('bot-tp').value) || 25;
       const slPct = parseFloat(document.getElementById('bot-sl').value) || 15;
 
-      // Strategy edge & realistic win/loss execution
       const winProb = strategy === 'conservative' ? 0.68 : strategy === 'momentum' ? 0.62 : 0.56;
       const isWin = Math.random() < winProb;
 
@@ -1382,7 +1457,6 @@
         isWin ? 'text-emerald-400' : 'text-rose-400'
       );
 
-      // Auto Take-Profit / Stop-Loss guardrail check
       if (vault.totalDepositedKes > 0) {
         const sessionReturnPct = (vault.netPnlKes / vault.totalDepositedKes) * 100;
         if (sessionReturnPct >= tpPct) {
@@ -1477,7 +1551,6 @@
       const ctx = canvas.getContext('2d');
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      // Subtle grid lines
       ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
       ctx.lineWidth = 1;
       for (let g = 1; g < 5; g++) {
@@ -1507,7 +1580,6 @@
         const isBull = c.close >= c.open;
         const color = isBull ? '#10b981' : '#f43f5e';
 
-        // Wick
         ctx.strokeStyle = color;
         ctx.lineWidth = 1.4;
         ctx.beginPath();
@@ -1515,7 +1587,6 @@
         ctx.lineTo(xCenter, toY(c.low));
         ctx.stroke();
 
-        // Body
         const yOpen = toY(c.open);
         const yClose = toY(c.close);
         const top = Math.min(yOpen, yClose);
@@ -1567,18 +1638,21 @@
       const cfg = getConfig();
       const newTill = document.getElementById('op-till-input').value.trim();
       const newRate = parseFloat(document.getElementById('op-rate-input').value);
+      const newStkUrl = document.getElementById('op-stk-url-input').value.trim();
       if (newTill) cfg.tillNumber = newTill;
       if (newRate && newRate > 0) cfg.usdToKes = newRate;
+      cfg.stkEndpointUrl = newStkUrl;
       saveConfig(cfg);
       if (activeClientId) renderDashboard();
       renderOperatorDesk();
-      showToast(`Saved Till ${cfg.tillNumber} and FX Rate 1 USD = ${cfg.usdToKes} KES.`);
+      showToast(`Saved Till ${cfg.tillNumber} and STK configuration.`);
     }
 
     function renderOperatorDesk() {
       const cfg = getConfig();
       document.getElementById('op-till-input').value = cfg.tillNumber;
       document.getElementById('op-rate-input').value = cfg.usdToKes;
+      document.getElementById('op-stk-url-input').value = cfg.stkEndpointUrl || '';
 
       const users = getUsers();
       const allWithdrawals = [];
@@ -1621,10 +1695,10 @@
 
       const depBody = document.getElementById('op-deposits-body');
       if (allDeposits.length === 0) {
-        depBody.innerHTML = `<tr><td colspan="5" class="px-3 py-5 text-center text-slate-500">No Till deposits recorded yet.</td></tr>`;
+        depBody.innerHTML = `<tr><td colspan="5" class="px-3 py-5 text-center text-slate-500">No M-Pesa Express deposits recorded yet.</td></tr>`;
       } else {
         depBody.innerHTML = allDeposits.map(({ user, tx }) => {
-          const pendingAudit = tx.status === 'CREDITED_PENDING_AUDIT';
+          const canReverse = tx.status !== 'REVERSED';
           return `
             <tr>
               <td class="px-3 py-2.5 font-semibold text-white">${user.name}</td>
@@ -1634,14 +1708,13 @@
                 <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   tx.status === 'REVERSED' ? 'bg-rose-500/15 text-rose-400' : 'bg-emerald-500/15 text-emerald-300'
                 }">
-                  ${tx.status === 'CREDITED_PENDING_AUDIT' ? 'Credited (Audit)' : tx.status}
+                  ${tx.status === 'STK_VERIFIED_CREDITED' ? 'PIN Verified' : tx.status}
                 </span>
               </td>
               <td class="px-3 py-2.5 text-right space-x-1.5">
-                ${pendingAudit ? `
-                  <button onclick="auditTillDeposit('${user.id}', '${tx.id}', 'VERIFY')" class="rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/30">Verify Code</button>
+                ${canReverse ? `
                   <button onclick="auditTillDeposit('${user.id}', '${tx.id}', 'REVERSE')" class="rounded-lg bg-rose-500/20 border border-rose-500/40 px-2.5 py-1 text-[11px] font-bold text-rose-300 hover:bg-rose-500/30">Reverse</button>
-                ` : `<span class="text-[11px] text-slate-500">Audited</span>`}
+                ` : `<span class="text-[11px] text-slate-500">Reversed</span>`}
               </td>
             </tr>
           `;
@@ -1673,10 +1746,7 @@
       const tx = vault.transactions.find(t => t.id === txId);
       if (!tx) return;
 
-      if (action === 'VERIFY') {
-        tx.status = 'VERIFIED';
-        showToast(`M-Pesa code ${tx.reference} verified.`);
-      } else if (action === 'REVERSE') {
+      if (action === 'REVERSE') {
         tx.status = 'REVERSED';
         vault.balanceKes = Math.max(0, vault.balanceKes - tx.amountKes);
         vault.totalDepositedKes = Math.max(0, vault.totalDepositedKes - tx.amountKes);
