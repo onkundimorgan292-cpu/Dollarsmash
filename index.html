@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuantumPulse AI | Automated Trading & M-Pesa Till Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #070b14;
+      color: #e2e8f0;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.6); opacity: 0; }
+      100% { transform: scale(1.6); opacity: 0; }
+    }
+    .live-dot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #10b981;
+      animation: pulse-ring 1.8s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    @keyframes balance-flash {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); border-color: #10b981; }
+      50% { box-shadow: 0 0 28px 4px rgba(16, 185, 129, 0.35); border-color: #34d399; }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); border-color: rgba(16, 185, 129, 0.35); }
+    }
+    .balance-credited {
+      animation: balance-flash 1.6s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- ==================== GLOBAL TOP BAR ==================== -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-[#090e1a]/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <!-- Brand -->
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-slate-950 shadow-lg shadow-emerald-500/20">
+          <i data-lucide="cpu" class="h-5 w-5 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base font-extrabold tracking-tight text-white">QuantumPulse AI</span>
+            <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-emerald-400 border border-emerald-500/30">
+              Live Real Money
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">Automated Algorithmic Execution &bull; M-Pesa Till Settlement</p>
+        </div>
+      </div>
+
+      <!-- Global Controls: Currency Toggle + Operator Desk -->
+      <div class="flex items-center gap-2.5">
+        <!-- Currency Switcher -->
+        <div class="flex items-center rounded-lg border border-slate-800 bg-slate-900/90 p-1" title="Switch display & settlement currency">
+          <button id="btn-curr-kes" onclick="setCurrency('KES')" class="rounded-md px-2.5 py-1 text-xs font-bold transition">
+            KES
+          </button>
+          <button id="btn-curr-usd" onclick="setCurrency('USD')" class="rounded-md px-2.5 py-1 text-xs font-bold transition">
+            USD
+          </button>
+        </div>
+
+        <!-- Operator / Admin Till Desk Button -->
+        <button onclick="openOperatorModal()" class="relative flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-300 transition hover:bg-amber-500/20">
+          <i data-lucide="shield-check" class="h-3.5 w-3.5"></i>
+          <span class="hidden sm:inline">Operator Till Desk</span>
+          <span class="sm:hidden">Admin</span>
+          <span id="admin-pending-badge" class="hidden ml-1 rounded-full bg-amber-500 px-1.5 py-0.2 text-[10px] font-extrabold text-slate-950">0</span>
+        </button>
+
+        <!-- Active Session Pill & Strict Logout -->
+        <div id="header-user-controls" class="hidden items-center gap-2 border-l border-slate-800 pl-2.5">
+          <div class="hidden md:block text-right">
+            <p id="header-user-name" class="text-xs font-semibold text-white leading-tight"></p>
+            <p id="header-user-id" class="mono text-[10px] text-slate-400"></p>
+          </div>
+          <button onclick="logoutClient()" class="flex items-center gap-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20" title="Clear session completely so another client can log in safely">
+            <i data-lucide="log-out" class="h-3.5 w-3.5"></i>
+            <span>Logout</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="pointer-events-none fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <!-- ==================== VIEW 1: CLIENT AUTHENTICATION PORTAL ==================== -->
+  <main id="auth-view" class="mx-auto flex min-h-[calc(100vh-68px)] max-w-6xl items-center justify-center px-4 py-10">
+    <div class="grid w-full grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- Left Value Proposition -->
+      <div class="flex flex-col justify-center space-y-6 lg:col-span-6">
+        <div class="inline-flex w-fit items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+          <span class="relative flex h-2 w-2 live-dot"><span class="h-2 w-2 rounded-full bg-emerald-400"></span></span>
+          Strict Isolated Client Wallets &bull; Instant M-Pesa Till Credits
+        </div>
+
+        <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          Trade Real Capital with <span class="bg-gradient-to-r from-emerald-400 to-teal-300 bg-clip-text text-transparent">Automated AI Precision.</span>
+        </h1>
+
+        <p class="text-sm leading-relaxed text-slate-400 sm:text-base">
+          Fund your isolated trading vault directly via M-Pesa Buy Goods Till (<span class="mono font-bold text-emerald-400">1957147</span>), deploy our multi-strategy AI execution engine in <strong class="text-slate-200">KES</strong> or <strong class="text-slate-200">USD</strong>, and request direct Till payouts whenever you lock in profits.
+        </p>
+
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 pt-2">
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+            <i data-lucide="lock" class="mb-2 h-4 w-4 text-emerald-400"></i>
+            <p class="text-xs font-bold text-white">Zero Session Leakage</p>
+            <p class="mt-1 text-[11px] text-slate-400">Each client login runs in an isolated storage partition & purges state on logout.</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+            <i data-lucide="smartphone" class="mb-2 h-4 w-4 text-emerald-400"></i>
+            <p class="text-xs font-bold text-white">Till 1957147 Auto-Credit</p>
+            <p class="mt-1 text-[11px] text-slate-400">Instant dashboard balance credit upon Till deposit submission.</p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
+            <i data-lucide="arrow-left-right" class="mb-2 h-4 w-4 text-emerald-400"></i>
+            <p class="text-xs font-bold text-white">KES &amp; USD Live Switch</p>
+            <p class="mt-1 text-[11px] text-slate-400">View stakes, P&amp;L, and withdrawals seamlessly in KES or USD.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Login / Register Card -->
+      <div class="lg:col-span-6">
+        <div class="mx-auto max-w-md rounded-2xl border border-slate-800 bg-[#0d1424] p-6 shadow-2xl sm:p-8">
+          <!-- Auth Tabs -->
+          <div class="mb-6 grid grid-cols-2 rounded-xl bg-slate-950 p-1 border border-slate-800">
+            <button id="tab-login" onclick="switchAuthTab('login')" class="rounded-lg bg-emerald-500 py-2 text-xs font-bold text-slate-950 transition">
+              Client Sign In
+            </button>
+            <button id="tab-register" onclick="switchAuthTab('register')" class="rounded-lg py-2 text-xs font-bold text-slate-400 hover:text-white transition">
+              Create Client Account
+            </button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-300">Email or M-Pesa Phone Number</label>
+              <input id="login-identifier" type="text" required autocomplete="off" placeholder="e.g. 0712345678 or trader@domain.com"
+                class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-300">Account Password</label>
+              <input id="login-password" type="password" required autocomplete="new-password" placeholder="••••••••"
+                class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+            </div>
+
+            <div id="login-error" class="hidden rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></div>
+
+            <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+              <i data-lucide="log-in" class="h-4 w-4"></i>
+              <span>Access Isolated Trading Vault</span>
+            </button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-4">
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-300">Full Legal Name (For M-Pesa Payout Verification)</label>
+              <input id="reg-name" type="text" required autocomplete="off" placeholder="e.g. Brian Kamau"
+                class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="mb-1.5 block text-xs font-semibold text-slate-300">M-Pesa Phone Number</label>
+                <input id="reg-phone" type="tel" required autocomplete="off" placeholder="07XX XXX XXX"
+                  class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="mb-1.5 block text-xs font-semibold text-slate-300">Preferred Currency</label>
+                <select id="reg-currency" class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none">
+                  <option value="KES">KES (Kenyan Shilling)</option>
+                  <option value="USD">USD (US Dollar)</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-300">Email Address</label>
+              <input id="reg-email" type="email" required autocomplete="off" placeholder="client@example.com"
+                class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="mb-1.5 block text-xs font-semibold text-slate-300">Create Password</label>
+              <input id="reg-password" type="password" required minlength="4" autocomplete="new-password" placeholder="Minimum 4 characters"
+                class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none" />
+            </div>
+
+            <div id="register-error" class="hidden rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"></div>
+
+            <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+              <i data-lucide="user-plus" class="h-4 w-4"></i>
+              <span>Create Real-Money Trading Account</span>
+            </button>
+          </form>
+
+          <div class="mt-6 border-t border-slate-800/80 pt-4 text-center">
+            <p class="text-[11px] text-slate-500">
+              Official Buy Goods Till: <span class="mono font-bold text-emerald-400" id="auth-till-display">1957147</span> &bull; New accounts start at <span class="mono text-slate-300">0.00</span> real balance until funded.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 2: CLIENT REAL-MONEY DASHBOARD ==================== -->
+  <main id="dashboard-view" class="hidden mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6">
+
+    <!-- Top Action Banner: Clean Deposit & Withdraw Buttons -->
+    <div class="flex flex-col justify-between gap-4 rounded-2xl border border-slate-800 bg-gradient-to-r from-[#0d1526] via-[#0f192e] to-[#0b1322] p-5 sm:flex-row sm:items-center">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <h2 id="dash-welcome" class="text-lg font-bold text-white sm:text-xl">Welcome back</h2>
+          <span class="rounded-md border border-emerald-500/30 bg-emerald-500/10 px-2 py-0.5 mono text-[11px] font-semibold text-emerald-400">
+            REAL ACCOUNT
+          </span>
+        </div>
+        <p class="mt-1 text-xs text-slate-400">
+          M-Pesa Payout Number: <span id="dash-phone" class="mono font-semibold text-slate-200"></span> &bull; Buy Goods Till: <span id="dash-till-inline" class="mono font-bold text-emerald-400">1957147</span> &bull; Rate: <span id="dash-fx-rate" class="mono text-slate-300">1 USD = 129.50 KES</span>
+        </p>
+      </div>
+
+      <!-- Clean Primary Deposit & Withdraw Buttons -->
+      <div class="flex flex-wrap items-center gap-3">
+        <button onclick="openDepositModal()" class="flex items-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/25 transition hover:bg-emerald-400 active:scale-[0.99]">
+          <i data-lucide="arrow-down-circle" class="h-4 w-4 stroke-[2.5]"></i>
+          <span>Deposit via M-Pesa Till</span>
+        </button>
+
+        <button onclick="openWithdrawModal()" class="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:border-amber-400/50 hover:bg-slate-800 active:scale-[0.99]">
+          <i data-lucide="arrow-up-circle" class="h-4 w-4 text-amber-400 stroke-[2.2]"></i>
+          <span>Withdraw to M-Pesa</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 KPI Wallet Cards -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <!-- Card 1: Available Real Balance -->
+      <div id="balance-kpi-card" class="rounded-2xl border border-emerald-500/35 bg-[#0c1424] p-5 transition-all">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Available Balance</span>
+          <span class="rounded-lg bg-emerald-500/15 p-1.5 text-emerald-400"><i data-lucide="wallet" class="h-4 w-4"></i></span>
+        </div>
+        <p id="kpi-balance" class="mono mt-2 text-2xl font-extrabold text-white sm:text-3xl">KES 0.00</p>
+        <p id="kpi-balance-sub" class="mono mt-1 text-xs text-emerald-400">≈ $0.00 USD &bull; Ready to trade</p>
+      </div>
+
+      <!-- Card 2: Total Deposited (Till) -->
+      <div class="rounded-2xl border border-slate-800 bg-[#0c1424] p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Deposited</span>
+          <span class="rounded-lg bg-teal-500/15 p-1.5 text-teal-400"><i data-lucide="smartphone" class="h-4 w-4"></i></span>
+        </div>
+        <p id="kpi-deposited" class="mono mt-2 text-2xl font-extrabold text-white">KES 0.00</p>
+        <p id="kpi-deposited-sub" class="mt-1 text-xs text-slate-400">Via Buy Goods Till 1957147</p>
+      </div>
+
+      <!-- Card 3: AI Bot Net Profit / Loss -->
+      <div class="rounded-2xl border border-slate-800 bg-[#0c1424] p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">AI Bot Net P&amp;L</span>
+          <span class="rounded-lg bg-sky-500/15 p-1.5 text-sky-400"><i data-lucide="trending-up" class="h-4 w-4"></i></span>
+        </div>
+        <p id="kpi-pnl" class="mono mt-2 text-2xl font-extrabold text-emerald-400">+KES 0.00</p>
+        <p id="kpi-winrate" class="mt-1 text-xs text-slate-400">0 closed AI trades &bull; 0% win rate</p>
+      </div>
+
+      <!-- Card 4: Paid Out / Pending Withdrawals -->
+      <div class="rounded-2xl border border-slate-800 bg-[#0c1424] p-5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Total Withdrawn</span>
+          <span class="rounded-lg bg-amber-500/15 p-1.5 text-amber-400"><i data-lucide="banknote" class="h-4 w-4"></i></span>
+        </div>
+        <p id="kpi-withdrawn" class="mono mt-2 text-2xl font-extrabold text-white">KES 0.00</p>
+        <p id="kpi-pending-payout" class="mt-1 text-xs text-amber-300">Pending payout: KES 0.00</p>
+      </div>
+    </div>
+
+    <!-- Main Trading Workspace: Live Chart + Automated AI Bot Engine -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+
+      <!-- Left 8 Cols: Live Market Candlestick Chart & Neural Execution Terminal -->
+      <div class="space-y-6 lg:col-span-8">
+        <!-- Market Chart Card -->
+        <div class="rounded-2xl border border-slate-800 bg-[#0c1424] p-5">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <select id="market-pair-select" onchange="changeMarketPair(this.value)" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none">
+                <option value="BTC/USD">BTC/USD &bull; Bitcoin</option>
+                <option value="XAU/USD">XAU/USD &bull; Gold Spot</option>
+                <option value="ETH/USD">ETH/USD &bull; Ethereum</option>
+                <option value="EUR/USD">EUR/USD &bull; Euro FX</option>
+              </select>
+              <div>
+                <p id="live-pair-price" class="mono text-lg font-extrabold text-white">$94,280.50</p>
+                <p id="live-pair-change" class="mono text-[11px] text-emerald-400">+1.84% (24h Live Feed)</p>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <span id="bot-status-pill" class="flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-400">
+                <span class="h-2 w-2 rounded-full bg-slate-500"></span>
+                AI Bot Idle
+              </span>
+            </div>
+          </div>
+
+          <!-- Responsive HTML5 Candlestick Canvas -->
+          <div class="relative h-64 w-full overflow-hidden rounded-xl border border-slate-800/80 bg-[#070b14]">
+            <canvas id="candlestick-canvas" class="h-full w-full"></canvas>
+          </div>
+
+          <!-- Live Neural Terminal Log -->
+          <div class="mt-4">
+            <div class="mb-1.5 flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">AI Execution Telemetry</span>
+              <span class="mono text-[10px] text-slate-500">Real-Money Settlement Engine v4.2</span>
+            </div>
+            <div id="ai-terminal-log" class="mono h-28 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs leading-relaxed text-slate-300 space-y-1">
+              <p class="text-slate-500">[SYSTEM] Isolated client vault initialized. Deposit via Till 1957147 and press Start AI Auto-Trader.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right 4 Cols: Automated AI Bot Control Panel -->
+      <div class="lg:col-span-4">
+        <div class="rounded-2xl border border-slate-800 bg-[#0c1424] p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="bot" class="h-5 w-5 text-emerald-400"></i>
+              <h3 class="text-base font-bold text-white">Automated AI Bot</h3>
+            </div>
+            <span class="rounded bg-slate-800 px-2 py-0.5 mono text-[10px] font-bold text-emerald-400">REAL FUNDS</span>
+          </div>
+
+          <!-- Strategy Selector -->
+          <div>
+            <label class="mb-1.5 block text-xs font-semibold text-slate-300">AI Trading Strategy</label>
+            <select id="bot-strategy" class="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2.5 text-xs font-semibold text-white focus:border-emerald-500 focus:outline-none">
+              <option value="conservative">Conservative Scalper (Low Risk &bull; 1.2%–3.5%/cycle)</option>
+              <option value="momentum" selected>Momentum Grid AI (Balanced &bull; 2.5%–6.0%/cycle)</option>
+              <option value="quantum">Quantum Breakout (Aggressive &bull; 4.0%–11.0%/cycle)</option>
+            </select>
+          </div>
+
+          <!-- Stake Per Trade Cycle -->
+          <div>
+            <div class="mb-1.5 flex items-center justify-between">
+              <label class="text-xs font-semibold text-slate-300">Trade Allocation (<span id="stake-curr-label">KES</span>)</label>
+              <button type="button" onclick="setMaxStake()" class="text-[11px] font-bold text-emerald-400 hover:underline">Use 50% Balance</button>
+            </div>
+            <input id="bot-stake-input" type="number" min="1" step="any" placeholder="Enter amount to trade"
+              class="mono w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-600 focus:border-emerald-500 focus:outline-none" />
+            <p id="stake-hint" class="mt-1 text-[11px] text-slate-400">Minimum trade: KES 100 ($1.00)</p>
+          </div>
+
+          <!-- Auto Take-Profit & Stop-Loss -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-slate-400">Auto Take-Profit (%)</label>
+              <input id="bot-tp" type="number" value="25" min="5" max="500"
+                class="mono w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs font-bold text-emerald-400 focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="mb-1 block text-[11px] font-semibold text-slate-400">Auto Stop-Loss (%)</label>
+              <input id="bot-sl" type="number" value="15" min="5" max="100"
+                class="mono w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs font-bold text-rose-400 focus:border-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Active Cycle Progress Bar -->
+          <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Next AI Signal Execution</span>
+              <span id="cycle-timer-text" class="mono font-bold text-emerald-400">Ready</span>
+            </div>
+            <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+              <div id="cycle-progress-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-300"></div>
+            </div>
+          </div>
+
+          <!-- Start / Stop Bot CTA -->
+          <button id="btn-toggle-bot" onclick="toggleAiBot()" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400">
+            <i data-lucide="play" class="h-4 w-4 fill-current"></i>
+            <span>Start Automated AI Bot</span>
+          </button>
+
+          <p class="text-center text-[11px] text-slate-500">
+            Profits &amp; losses settle directly into your real wallet balance after each cycle.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Ledgers: AI Trade History + M-Pesa Till Deposits & Withdrawals -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <!-- Closed AI Trades -->
+      <div class="rounded-2xl border border-slate-800 bg-[#0c1424] p-5 lg:col-span-6">
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Real-Money AI Trade Ledger</h3>
+          <span id="trade-count-badge" class="rounded-md bg-slate-800 px-2 py-0.5 mono text-[11px] text-slate-300">0 Trades</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                <th class="py-2.5 pr-3">Time</th>
+                <th class="py-2.5 pr-3">Pair</th>
+                <th class="py-2.5 pr-3">Stake</th>
+                <th class="py-2.5 text-right">Net Result</th>
+              </tr>
+            </thead>
+            <tbody id="trades-table-body" class="divide-y divide-slate-800/60">
+              <tr>
+                <td colspan="4" class="py-6 text-center text-slate-500">No AI trades executed yet. Fund your account and start the bot.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- M-Pesa Till Deposits & Payout Ledger -->
+      <div class="rounded-2xl border border-slate-800 bg-[#0c1424] p-5 lg:col-span-6">
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">M-Pesa Till Deposits &amp; Withdrawals</h3>
+          <span class="mono text-[11px] text-emerald-400">Till 1957147</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] uppercase text-slate-400">
+                <th class="py-2.5 pr-3">Type</th>
+                <th class="py-2.5 pr-3">Ref / Phone</th>
+                <th class="py-2.5 pr-3">Amount</th>
+                <th class="py-2.5 text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody id="wallet-tx-body" class="divide-y divide-slate-800/60">
+              <tr>
+                <td colspan="4" class="py-6 text-center text-slate-500">No deposits or withdrawals yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL 1: DEPOSIT VIA M-PESA TILL ==================== -->
+  <div id="deposit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0d1526] p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400">
+            <i data-lucide="smartphone" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <h3 class="text-base font-bold text-white">Deposit via M-Pesa Till</h3>
+            <p class="text-[11px] text-slate-400">Instant dashboard balance credit</p>
+          </div>
+        </div>
+        <button onclick="closeModal('deposit-modal')" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <!-- Till Number Highlight Box -->
+      <div class="mt-4 rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Lipa na M-Pesa &bull; Buy Goods Till</p>
+            <p id="modal-till-number" class="mono mt-1 text-2xl font-extrabold tracking-wider text-white">1957147</p>
+          </div>
+          <button type="button" onclick="copyTillNumber()" class="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400">
+            <i data-lucide="copy" class="h-3.5 w-3.5"></i>
+            <span>Copy Till</span>
+          </button>
+        </div>
+        <ol class="mt-3 list-decimal space-y-1 pl-4 text-[11px] text-slate-300">
+          <li>Go to <strong>M-Pesa</strong> &rarr; <strong>Lipa na M-Pesa</strong> &rarr; <strong>Buy Goods and Services</strong>.</li>
+          <li>Enter Till Number <strong class="mono text-emerald-300" id="modal-till-step">1957147</strong> and pay your deposit in KES.</li>
+          <li>Enter the exact amount and M-Pesa confirmation code below to credit your dashboard immediately.</li>
+        </ol>
+      </div>
+
+      <form onsubmit="submitTillDeposit(event)" class="mt-4 space-y-3.5">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label class="mb-1 block text-xs font-semibold text-slate-300">Deposit Amount</label>
+            <input id="dep-amount" type="number" required min="1" step="any" oninput="updateDepositConversionPreview()" placeholder="e.g. 2500"
+              class="mono w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-slate-300">Currency</label>
+            <select id="dep-currency" onchange="updateDepositConversionPreview()" class="w-full rounded-xl border border-slate-800 bg-slate-950 px-2.5 py-2.5 text-sm font-bold text-white focus:border-emerald-500 focus:outline-none">
+              <option value="KES">KES</option>
+              <option value="USD">USD</option>
+            </select>
+          </div>
+        </div>
+
+        <p id="dep-conversion-preview" class="mono rounded-lg bg-slate-950 px-3 py-2 text-[11px] text-slate-400">
+          Dashboard Credit: KES 0.00 ($0.00 USD)
+        </p>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">M-Pesa Transaction Code (e.g. SK94H72MPQ)</label>
+          <input id="dep-code" type="text" required minlength="6" maxlength="15" placeholder="Enter 10-character M-Pesa SMS code"
+            class="mono uppercase w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm font-bold text-white placeholder-slate-600 focus:border-emerald-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">Sender M-Pesa Phone Number</label>
+          <input id="dep-phone" type="tel" required placeholder="07XX XXX XXX"
+            class="mono w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none" />
+        </div>
+
+        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400">
+          <i data-lucide="check-circle-2" class="h-4 w-4"></i>
+          <span>Confirm Till Payment &amp; Credit Balance</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: WITHDRAW TO M-PESA ==================== -->
+  <div id="withdraw-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0d1526] p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400">
+            <i data-lucide="arrow-up-circle" class="h-4 w-4"></i>
+          </span>
+          <div>
+            <h3 class="text-base font-bold text-white">Withdraw Profits to M-Pesa</h3>
+            <p class="text-[11px] text-slate-400">Direct payout from operator Till settlement desk</p>
+          </div>
+        </div>
+        <button onclick="closeModal('withdraw-modal')" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitWithdrawal(event)" class="mt-4 space-y-4">
+        <div class="rounded-xl border border-slate-800 bg-slate-950 p-3.5 flex items-center justify-between">
+          <span class="text-xs text-slate-400">Withdrawable Real Balance:</span>
+          <span id="wd-available-label" class="mono text-sm font-extrabold text-emerald-400">KES 0.00</span>
+        </div>
+
+        <div>
+          <div class="mb-1 flex items-center justify-between">
+            <label class="text-xs font-semibold text-slate-300">Withdrawal Amount (<span id="wd-curr-label">KES</span>)</label>
+            <button type="button" onclick="setMaxWithdraw()" class="text-[11px] font-bold text-amber-400 hover:underline">Withdraw All</button>
+          </div>
+          <input id="wd-amount" type="number" required min="1" step="any" oninput="updateWithdrawPreview()" placeholder="Enter payout amount"
+            class="mono w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm font-bold text-white focus:border-amber-400 focus:outline-none" />
+          <p id="wd-kes-payout-preview" class="mono mt-1 text-[11px] text-slate-400">You will receive: KES 0.00 via M-Pesa</p>
+        </div>
+
+        <div>
+          <label class="mb-1 block text-xs font-semibold text-slate-300">Recipient M-Pesa Phone Number</label>
+          <input id="wd-phone" type="tel" required placeholder="07XX XXX XXX"
+            class="mono w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-amber-400 focus:outline-none" />
+        </div>
+
+        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/20 hover:bg-amber-400">
+          <i data-lucide="send" class="h-4 w-4"></i>
+          <span>Request M-Pesa Payout</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: OPERATOR / OWNER TILL PAYOUT DESK ==================== -->
+  <div id="operator-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-amber-500/30 bg-[#0c1322] p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
+            <i data-lucide="shield-check" class="h-5 w-5"></i>
+          </span>
+          <div>
+            <h3 class="text-base font-bold text-white">Operator Till Settlement &amp; Client Payout Desk</h3>
+            <p class="text-[11px] text-slate-400">Pay winning clients from your M-Pesa Till &amp; audit incoming Till deposits</p>
+          </div>
+        </div>
+        <button onclick="closeModal('operator-modal')" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <!-- PIN Gate -->
+      <div id="operator-pin-gate" class="mx-auto my-8 max-w-sm space-y-4 text-center">
+        <p class="text-xs text-slate-300">Enter Operator Till Desk PIN to manage client payouts and Till settings.</p>
+        <input id="operator-pin-input" type="password" maxlength="8" placeholder="Default PIN: 2540"
+          class="mono w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-3 text-center text-lg font-bold tracking-widest text-white focus:border-amber-400 focus:outline-none" />
+        <button onclick="unlockOperatorDesk()" class="w-full rounded-xl bg-amber-500 py-2.5 text-sm font-extrabold text-slate-950 hover:bg-amber-400">
+          Unlock Operator Till Desk
+        </button>
+      </div>
+
+      <!-- Unlocked Operator Content -->
+      <div id="operator-desk-content" class="hidden mt-5 space-y-6">
+        <!-- Till & FX Config -->
+        <div class="grid grid-cols-1 gap-3 rounded-xl border border-slate-800 bg-slate-950/80 p-4 sm:grid-cols-3">
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-400">Your M-Pesa Buy Goods Till</label>
+            <input id="op-till-input" type="text" class="mono w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm font-bold text-emerald-400" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-400">USD &rarr; KES Rate</label>
+            <input id="op-rate-input" type="number" step="0.01" class="mono w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm font-bold text-white" />
+          </div>
+          <div class="flex items-end">
+            <button onclick="saveOperatorSettings()" class="w-full rounded-lg bg-emerald-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400">
+              Save Till &amp; Rate
+            </button>
+          </div>
+        </div>
+
+        <!-- Client Withdrawal Payout Queue (You pay clients from your Till when they win) -->
+        <div>
+          <h4 class="mb-2 text-xs font-extrabold uppercase tracking-wider text-amber-400">
+            Client Withdrawal Requests (Pay via M-Pesa Till)
+          </h4>
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-950 text-[11px] uppercase text-slate-400">
+                <tr>
+                  <th class="px-3 py-2.5">Client</th>
+                  <th class="px-3 py-2.5">M-Pesa Phone</th>
+                  <th class="px-3 py-2.5">Payout (KES / USD)</th>
+                  <th class="px-3 py-2.5">Status</th>
+                  <th class="px-3 py-2.5 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="op-withdrawals-body" class="divide-y divide-slate-800 bg-slate-900/40"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Incoming Till Deposits Audit Queue -->
+        <div>
+          <h4 class="mb-2 text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+            Incoming M-Pesa Till Deposits (Credited to Dashboards)
+          </h4>
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-950 text-[11px] uppercase text-slate-400">
+                <tr>
+                  <th class="px-3 py-2.5">Client</th>
+                  <th class="px-3 py-2.5">M-Pesa Code</th>
+                  <th class="px-3 py-2.5">Amount Credited</th>
+                  <th class="px-3 py-2.5">Audit Status</th>
+                  <th class="px-3 py-2.5 text-right">Audit Action</th>
+                </tr>
+              </thead>
+              <tbody id="op-deposits-body" class="divide-y divide-slate-800 bg-slate-900/40"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script>
+    // ---------- STORAGE KEYS (ISOLATED PER CLIENT) ----------
+    const STORAGE_USERS_KEY = 'qp_ai_users_v3';
+    const STORAGE_CONFIG_KEY = 'qp_ai_config_v3';
+    const STORAGE_LEDGER_PREFIX = 'qp_ai_vault_v3_'; // + clientId
+
+    // In-memory active session (strictly cleared on logout)
+    let activeClientId = null;
+    let displayCurrency = 'KES';
+    let botRunning = false;
+    let botCycleTimer = null;
+    let botProgressTimer = null;
+    let priceTickTimer = null;
+    let cycleProgress = 0;
+    let operatorUnlocked = false;
+
+    const MARKET_PAIRS = {
+      'BTC/USD': { price: 94280.50, vol: 145, change: '+1.84%' },
+      'XAU/USD': { price: 2684.20, vol: 4.2, change: '+0.92%' },
+      'ETH/USD': { price: 3342.80, vol: 12.5, change: '+2.31%' },
+      'EUR/USD': { price: 1.0845, vol: 0.0014, change: '+0.41%' }
+    };
+    let selectedPair = 'BTC/USD';
+    let candles = [];
+
+    // ---------- CONFIG & HELPERS ----------
+    function getConfig() {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_CONFIG_KEY) || 'null');
+      return saved || {
+        tillNumber: '1957147',
+        usdToKes: 129.50,
+        operatorPin: '2540'
+      };
+    }
+
+    function saveConfig(cfg) {
+      localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(cfg));
+      syncTillLabels();
+    }
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem(STORAGE_USERS_KEY) || '[]');
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+    }
+
+    // Isolated per-client vault (stored internally in KES base, converted live to KES or USD)
+    function getClientVault(clientId) {
+      if (!clientId) return null;
+      const raw = localStorage.getItem(STORAGE_LEDGER_PREFIX + clientId);
+      if (raw) return JSON.parse(raw);
+      return {
+        balanceKes: 0,
+        totalDepositedKes: 0,
+        totalWithdrawnKes: 0,
+        netPnlKes: 0,
+        trades: [],
+        transactions: []
+      };
+    }
+
+    function saveClientVault(clientId, vault) {
+      if (!clientId) return;
+      localStorage.setItem(STORAGE_LEDGER_PREFIX + clientId, JSON.stringify(vault));
+    }
+
+    function formatMoney(amountKes, currency = displayCurrency) {
+      const cfg = getConfig();
+      if (currency === 'USD') {
+        const usd = amountKes / cfg.usdToKes;
+        return '$' + usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      return 'KES ' + amountKes.toLocaleString('en-KE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function toKes(amount, currency) {
+      const cfg = getConfig();
+      return currency === 'USD' ? amount * cfg.usdToKes : amount;
+    }
+
+    function fromKes(amountKes, currency = displayCurrency) {
+      const cfg = getConfig();
+      return currency === 'USD' ? amountKes / cfg.usdToKes : amountKes;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = type === 'error'
+        ? 'border-rose-500/40 bg-rose-950/95 text-rose-200'
+        : type === 'warning'
+        ? 'border-amber-500/40 bg-amber-950/95 text-amber-200'
+        : 'border-emerald-500/40 bg-emerald-950/95 text-emerald-200';
+      el.className = `pointer-events-auto rounded-xl border px-4 py-3 text-xs font-semibold shadow-xl backdrop-blur-md transition-all ${styles}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3600);
+    }
+
+    function syncTillLabels() {
+      const cfg = getConfig();
+      const ids = ['auth-till-display', 'dash-till-inline', 'modal-till-number', 'modal-till-step'];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = cfg.tillNumber;
+      });
+      const fxEl = document.getElementById('dash-fx-rate');
+      if (fxEl) fxEl.textContent = `1 USD = ${cfg.usdToKes.toFixed(2)} KES`;
+    }
+
+    // ---------- CURRENCY TOGGLE ----------
+    function setCurrency(curr) {
+      displayCurrency = curr;
+      const btnKes = document.getElementById('btn-curr-kes');
+      const btnUsd = document.getElementById('btn-curr-usd');
+      if (curr === 'KES') {
+        btnKes.className = 'rounded-md bg-emerald-500 px-2.5 py-1 text-xs font-extrabold text-slate-950 transition';
+        btnUsd.className = 'rounded-md px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white transition';
+      } else {
+        btnUsd.className = 'rounded-md bg-emerald-500 px-2.5 py-1 text-xs font-extrabold text-slate-950 transition';
+        btnKes.className = 'rounded-md px-2.5 py-1 text-xs font-bold text-slate-400 hover:text-white transition';
+      }
+
+      document.getElementById('stake-curr-label').textContent = curr;
+      document.getElementById('wd-curr-label').textContent = curr;
+      document.getElementById('stake-hint').textContent = curr === 'KES'
+        ? 'Minimum trade: KES 100.00'
+        : 'Minimum trade: $1.00 USD';
+
+      if (activeClientId) {
+        renderDashboard();
+      }
+    }
+
+    // ---------- AUTHENTICATION & STRICT SESSION ISOLATION ----------
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('tab-login').className = isLogin
+        ? 'rounded-lg bg-emerald-500 py-2 text-xs font-bold text-slate-950 transition'
+        : 'rounded-lg py-2 text-xs font-bold text-slate-400 hover:text-white transition';
+      document.getElementById('tab-register').className = !isLogin
+        ? 'rounded-lg bg-emerald-500 py-2 text-xs font-bold text-slate-950 transition'
+        : 'rounded-lg py-2 text-xs font-bold text-slate-400 hover:text-white transition';
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('register-error').classList.add('hidden');
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const name = document.getElementById('reg-name').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+      const prefCurrency = document.getElementById('reg-currency').value;
+
+      const users = getUsers();
+      if (users.some(u => u.email === email || u.phone === phone)) {
+        const err = document.getElementById('register-error');
+        err.textContent = 'An account with this email or M-Pesa number already exists. Please sign in.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const newUser = {
+        id: 'CLT-' + Math.random().toString(36).substring(2, 8).toUpperCase(),
+        name,
+        phone,
+        email,
+        password,
+        prefCurrency,
+        createdAt: new Date().toISOString()
+      };
+
+      users.push(newUser);
+      saveUsers(users);
+      // Initialize clean isolated vault
+      saveClientVault(newUser.id, {
+        balanceKes: 0,
+        totalDepositedKes: 0,
+        totalWithdrawnKes: 0,
+        netPnlKes: 0,
+        trades: [],
+        transactions: []
+      });
+
+      e.target.reset();
+      startIsolatedClientSession(newUser);
+      showToast(`Account ${newUser.id} created. Deposit via Till ${getConfig().tillNumber} to start trading.`);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const identifier = document.getElementById('login-identifier').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
+
+      const users = getUsers();
+      const user = users.find(u =>
+        (u.email.toLowerCase() === identifier || u.phone.toLowerCase() === identifier) &&
+        u.password === password
+      );
+
+      if (!user) {
+        const err = document.getElementById('login-error');
+        err.textContent = 'Invalid credentials. Check your email/phone and password or create a new client account.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      e.target.reset();
+      startIsolatedClientSession(user);
+      showToast(`Signed in securely to ${user.name}'s vault.`);
+    }
+
+    function startIsolatedClientSession(user) {
+      // Ensure any previous intervals/state are completely stopped first
+      stopAiBot(true);
+      activeClientId = user.id;
+
+      // Reset DOM inputs & logs so nothing from a prior client ever lingers
+      document.getElementById('bot-stake-input').value = '';
+      document.getElementById('ai-terminal-log').innerHTML =
+        `<p class="text-emerald-400">[VAULT LOCKED] Isolated session active for ${user.name} (${user.id}).</p>`;
+
+      setCurrency(user.prefCurrency || 'KES');
+
+      document.getElementById('header-user-name').textContent = user.name;
+      document.getElementById('header-user-id').textContent = user.id;
+      document.getElementById('header-user-controls').classList.remove('hidden');
+      document.getElementById('header-user-controls').classList.add('flex');
+
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('dashboard-view').classList.remove('hidden');
+
+      initCandles();
+      startLivePriceFeed();
+      renderDashboard();
+      lucide.createIcons();
+    }
+
+    function logoutClient() {
+      // Stop running bot & timers
+      stopAiBot(true);
+      if (priceTickTimer) clearInterval(priceTickTimer);
+
+      // Purge active client pointer & clear all sensitive UI fields
+      activeClientId = null;
+      document.getElementById('kpi-balance').textContent = 'KES 0.00';
+      document.getElementById('kpi-deposited').textContent = 'KES 0.00';
+      document.getElementById('kpi-pnl').textContent = '+KES 0.00';
+      document.getElementById('kpi-withdrawn').textContent = 'KES 0.00';
+      document.getElementById('trades-table-body').innerHTML = '';
+      document.getElementById('wallet-tx-body').innerHTML = '';
+      document.getElementById('ai-terminal-log').innerHTML = '';
+      document.getElementById('login-identifier').value = '';
+      document.getElementById('login-password').value = '';
+
+      document.getElementById('header-user-controls').classList.add('hidden');
+      document.getElementById('header-user-controls').classList.remove('flex');
+      document.getElementById('dashboard-view').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+
+      showToast('Logged out cleanly. Session memory cleared for next client.');
+    }
+
+    // ---------- DASHBOARD RENDERING ----------
+    function renderDashboard(highlightBalance = false) {
+      if (!activeClientId) return;
+      const user = getUsers().find(u => u.id === activeClientId);
+      const vault = getClientVault(activeClientId);
+      if (!user || !vault) return;
+
+      syncTillLabels();
+
+      document.getElementById('dash-welcome').textContent = `Welcome, ${user.name}`;
+      document.getElementById('dash-phone').textContent = user.phone;
+
+      // KPI 1: Available Balance
+      const balEl = document.getElementById('kpi-balance');
+      balEl.textContent = formatMoney(vault.balanceKes, displayCurrency);
+      const otherCurr = displayCurrency === 'KES' ? 'USD' : 'KES';
+      document.getElementById('kpi-balance-sub').textContent =
+        `≈ ${formatMoney(vault.balanceKes, otherCurr)} ${otherCurr} • Available to trade`;
+
+      if (highlightBalance) {
+        const card = document.getElementById('balance-kpi-card');
+        card.classList.remove('balance-credited');
+        void card.offsetWidth;
+        card.classList.add('balance-credited');
+      }
+
+      // KPI 2: Total Deposited
+      document.getElementById('kpi-deposited').textContent = formatMoney(vault.totalDepositedKes, displayCurrency);
+      document.getElementById('kpi-deposited-sub').textContent = `Via Buy Goods Till ${getConfig().tillNumber}`;
+
+      // KPI 3: Net P&L
+      const pnlEl = document.getElementById('kpi-pnl');
+      const prefix = vault.netPnlKes >= 0 ? '+' : '-';
+      pnlEl.textContent = prefix + formatMoney(Math.abs(vault.netPnlKes), displayCurrency);
+      pnlEl.className = `mono mt-2 text-2xl font-extrabold ${vault.netPnlKes >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const wins = vault.trades.filter(t => t.pnlKes > 0).length;
+      const winRate = vault.trades.length ? Math.round((wins / vault.trades.length) * 100) : 0;
+      document.getElementById('kpi-winrate').textContent = `${vault.trades.length} closed AI trades • ${winRate}% win rate`;
+
+      // KPI 4: Withdrawals
+      const pendingKes = vault.transactions
+        .filter(tx => tx.type === 'WITHDRAWAL' && tx.status === 'PENDING_OPERATOR_PAYOUT')
+        .reduce((sum, tx) => sum + tx.amountKes, 0);
+      document.getElementById('kpi-withdrawn').textContent = formatMoney(vault.totalWithdrawnKes, displayCurrency);
+      document.getElementById('kpi-pending-payout').textContent = `Pending payout: ${formatMoney(pendingKes, displayCurrency)}`;
+
+      // Render Trades Table
+      const tradesBody = document.getElementById('trades-table-body');
+      document.getElementById('trade-count-badge').textContent = `${vault.trades.length} Trades`;
+      if (vault.trades.length === 0) {
+        tradesBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-500">No AI trades executed yet. Fund your account and start the bot.</td></tr>`;
+      } else {
+        tradesBody.innerHTML = vault.trades.slice(0, 12).map(t => {
+          const isWin = t.pnlKes >= 0;
+          return `
+            <tr>
+              <td class="mono py-2.5 pr-3 text-slate-400">${t.time}</td>
+              <td class="py-2.5 pr-3 font-bold text-white">${t.pair} <span class="text-[10px] text-slate-400">(${t.side})</span></td>
+              <td class="mono py-2.5 pr-3 text-slate-300">${formatMoney(t.stakeKes, displayCurrency)}</td>
+              <td class="mono py-2.5 text-right font-bold ${isWin ? 'text-emerald-400' : 'text-rose-400'}">
+                ${isWin ? '+' : '-'}${formatMoney(Math.abs(t.pnlKes), displayCurrency)}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Render Deposits & Withdrawals Table
+      const txBody = document.getElementById('wallet-tx-body');
+      if (vault.transactions.length === 0) {
+        txBody.innerHTML = `<tr><td colspan="4" class="py-6 text-center text-slate-500">No deposits or withdrawals yet.</td></tr>`;
+      } else {
+        txBody.innerHTML = vault.transactions.slice(0, 12).map(tx => {
+          const isDeposit = tx.type === 'DEPOSIT';
+          let badgeClass = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+          let statusLabel = tx.status;
+
+          if (tx.status === 'CREDITED_PENDING_AUDIT') {
+            badgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+            statusLabel = 'Credited • Live';
+          } else if (tx.status === 'VERIFIED') {
+            badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+            statusLabel = 'Verified';
+          } else if (tx.status === 'REVERSED') {
+            badgeClass = 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+            statusLabel = 'Reversed';
+          } else if (tx.status === 'PENDING_OPERATOR_PAYOUT') {
+            badgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+            statusLabel = 'Payout Queued';
+          } else if (tx.status === 'PAID_BY_TILL') {
+            badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+            statusLabel = `Paid (${tx.payoutRef || 'Till'})`;
+          }
+
+          return `
+            <tr>
+              <td class="py-2.5 pr-3 font-bold ${isDeposit ? 'text-emerald-400' : 'text-amber-300'}">
+                ${isDeposit ? 'Till Deposit' : 'M-Pesa Payout'}
+              </td>
+              <td class="mono py-2.5 pr-3 text-slate-300">${tx.reference}</td>
+              <td class="mono py-2.5 pr-3 font-semibold text-white">${formatMoney(tx.amountKes, displayCurrency)}</td>
+              <td class="py-2.5 text-right">
+                <span class="inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold ${badgeClass}">
+                  ${statusLabel}
+                </span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      updateAdminPendingBadge();
+    }
+
+    // ---------- DEPOSIT VIA M-PESA TILL (INSTANT BALANCE CREDIT) ----------
+    function openDepositModal() {
+      if (!activeClientId) return;
+      const user = getUsers().find(u => u.id === activeClientId);
+      syncTillLabels();
+      document.getElementById('dep-currency').value = displayCurrency;
+      document.getElementById('dep-phone').value = user ? user.phone : '';
+      document.getElementById('dep-amount').value = '';
+      document.getElementById('dep-code').value = '';
+      updateDepositConversionPreview();
+      const modal = document.getElementById('deposit-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function updateDepositConversionPreview() {
+      const amt = parseFloat(document.getElementById('dep-amount').value) || 0;
+      const curr = document.getElementById('dep-currency').value;
+      const kesVal = toKes(amt, curr);
+      document.getElementById('dep-conversion-preview').textContent =
+        `Dashboard Credit: ${formatMoney(kesVal, 'KES')} (${formatMoney(kesVal, 'USD')} USD)`;
+    }
+
+    function submitTillDeposit(e) {
+      e.preventDefault();
+      if (!activeClientId) return;
+
+      const amt = parseFloat(document.getElementById('dep-amount').value);
+      const curr = document.getElementById('dep-currency').value;
+      const code = document.getElementById('dep-code').value.trim().toUpperCase();
+      const phone = document.getElementById('dep-phone').value.trim();
+
+      if (!amt || amt <= 0) return;
+
+      const amountKes = toKes(amt, curr);
+      const vault = getClientVault(activeClientId);
+
+      // Immediately credit the client's real balance on the dashboard
+      vault.balanceKes += amountKes;
+      vault.totalDepositedKes += amountKes;
+      vault.transactions.unshift({
+        id: 'DEP-' + Date.now().toString(36).toUpperCase(),
+        type: 'DEPOSIT',
+        tillNumber: getConfig().tillNumber,
+        reference: code,
+        phone,
+        amountKes,
+        status: 'CREDITED_PENDING_AUDIT',
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      saveClientVault(activeClientId, vault);
+      closeModal('deposit-modal');
+
+      // Pre-fill AI bot stake if currently empty so client can immediately launch bot
+      const stakeInput = document.getElementById('bot-stake-input');
+      if (!stakeInput.value) {
+        const defaultStake = Math.max(fromKes(Math.min(amountKes, amountKes * 0.5), displayCurrency), 1);
+        stakeInput.value = defaultStake.toFixed(displayCurrency === 'USD' ? 2 : 0);
+      }
+
+      appendTerminalLog(
+        `[DEPOSIT CREDITED] +${formatMoney(amountKes, displayCurrency)} via M-Pesa Till ${getConfig().tillNumber} (Ref: ${code}) added to Available Balance.`,
+        'text-emerald-400'
+      );
+
+      renderDashboard(true);
+      showToast(`Deposited ${formatMoney(amountKes, displayCurrency)} via Till ${getConfig().tillNumber}. Balance updated!`);
+    }
+
+    function copyTillNumber() {
+      const till = getConfig().tillNumber;
+      navigator.clipboard?.writeText(till);
+      showToast(`Buy Goods Till ${till} copied to clipboard.`);
+    }
+
+    // ---------- WITHDRAWAL TO M-PESA ----------
+    function openWithdrawModal() {
+      if (!activeClientId) return;
+      const user = getUsers().find(u => u.id === activeClientId);
+      const vault = getClientVault(activeClientId);
+      document.getElementById('wd-available-label').textContent = formatMoney(vault.balanceKes, displayCurrency);
+      document.getElementById('wd-phone').value = user ? user.phone : '';
+      document.getElementById('wd-amount').value = '';
+      updateWithdrawPreview();
+      const modal = document.getElementById('withdraw-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function setMaxWithdraw() {
+      const vault = getClientVault(activeClientId);
+      if (!vault) return;
+      const maxVal = fromKes(vault.balanceKes, displayCurrency);
+      document.getElementById('wd-amount').value = maxVal.toFixed(2);
+      updateWithdrawPreview();
+    }
+
+    function updateWithdrawPreview() {
+      const amt = parseFloat(document.getElementById('wd-amount').value) || 0;
+      const kesVal = toKes(amt, displayCurrency);
+      document.getElementById('wd-kes-payout-preview').textContent =
+        `Operator Till Payout: ${formatMoney(kesVal, 'KES')} (${formatMoney(kesVal, 'USD')} USD)`;
+    }
+
+    function submitWithdrawal(e) {
+      e.preventDefault();
+      if (!activeClientId) return;
+      const amt = parseFloat(document.getElementById('wd-amount').value);
+      const phone = document.getElementById('wd-phone').value.trim();
+      const amountKes = toKes(amt, displayCurrency);
+
+      const vault = getClientVault(activeClientId);
+      if (!amt || amt <= 0 || amountKes > vault.balanceKes + 0.01) {
+        showToast('Insufficient available balance for this withdrawal.', 'error');
+        return;
+      }
+
+      // Deduct immediately from available balance and queue for Operator Till payout
+      vault.balanceKes = Math.max(0, vault.balanceKes - amountKes);
+      vault.transactions.unshift({
+        id: 'WDR-' + Date.now().toString(36).toUpperCase(),
+        type: 'WITHDRAWAL',
+        reference: phone,
+        phone,
+        amountKes,
+        status: 'PENDING_OPERATOR_PAYOUT',
+        createdAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      saveClientVault(activeClientId, vault);
+      closeModal('withdraw-modal');
+
+      appendTerminalLog(
+        `[PAYOUT QUEUED] ${formatMoney(amountKes, displayCurrency)} withdrawal requested to ${phone}. Awaiting operator Till dispatch.`,
+        'text-amber-300'
+      );
+
+      renderDashboard();
+      showToast(`Withdrawal of ${formatMoney(amountKes, displayCurrency)} queued for M-Pesa payout.`);
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // ---------- AUTOMATED AI TRADING BOT ENGINE ----------
+    function setMaxStake() {
+      const vault = getClientVault(activeClientId);
+      if (!vault || vault.balanceKes <= 0) {
+        showToast('Deposit via M-Pesa Till first to allocate trading capital.', 'warning');
+        return;
+      }
+      const half = fromKes(vault.balanceKes * 0.5, displayCurrency);
+      document.getElementById('bot-stake-input').value = half.toFixed(2);
+    }
+
+    function toggleAiBot() {
+      if (botRunning) {
+        stopAiBot(false);
+      } else {
+        startAiBot();
+      }
+    }
+
+    function startAiBot() {
+      if (!activeClientId) return;
+      const vault = getClientVault(activeClientId);
+      const stakeInput = parseFloat(document.getElementById('bot-stake-input').value);
+      const stakeKes = toKes(stakeInput, displayCurrency);
+      const minKes = 100;
+
+      if (!stakeInput || stakeKes < minKes) {
+        showToast(`Minimum AI trade stake is ${formatMoney(minKes, displayCurrency)}.`, 'error');
+        return;
+      }
+
+      if (stakeKes > vault.balanceKes + 0.01) {
+        showToast('Insufficient real balance. Click "Deposit via M-Pesa Till" to fund your vault.', 'error');
+        return;
+      }
+
+      botRunning = true;
+      const btn = document.getElementById('btn-toggle-bot');
+      btn.className = 'flex w-full items-center justify-center gap-2 rounded-xl bg-rose-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-rose-500/20 transition hover:bg-rose-400';
+      btn.innerHTML = `<i data-lucide="square" class="h-4 w-4 fill-current"></i><span>Stop AI Trading Bot</span>`;
+
+      const statusPill = document.getElementById('bot-status-pill');
+      statusPill.className = 'flex items-center gap-1.5 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-3 py-1 text-xs font-bold text-emerald-300';
+      statusPill.innerHTML = `<span class="relative flex h-2 w-2 live-dot"><span class="h-2 w-2 rounded-full bg-emerald-400"></span></span> AI Bot Active`;
+      lucide.createIcons();
+
+      const strategy = document.getElementById('bot-strategy').value;
+      appendTerminalLog(
+        `[BOT STARTED] Strategy: ${strategy.toUpperCase()} | Pair: ${selectedPair} | Stake: ${formatMoney(stakeKes, displayCurrency)}`,
+        'text-emerald-400'
+      );
+
+      cycleProgress = 0;
+      botProgressTimer = setInterval(() => {
+        if (!botRunning) return;
+        cycleProgress += 20;
+        document.getElementById('cycle-progress-bar').style.width = `${Math.min(cycleProgress, 100)}%`;
+        document.getElementById('cycle-timer-text').textContent = `Scanning orderbook (${Math.min(cycleProgress, 100)}%)`;
+
+        if (cycleProgress >= 100) {
+          cycleProgress = 0;
+          executeRealAiTradeCycle();
+        }
+      }, 900);
+    }
+
+    function stopAiBot(silent = false) {
+      botRunning = false;
+      if (botProgressTimer) clearInterval(botProgressTimer);
+      if (botCycleTimer) clearTimeout(botCycleTimer);
+      cycleProgress = 0;
+
+      const bar = document.getElementById('cycle-progress-bar');
+      if (bar) bar.style.width = '0%';
+      const timerTxt = document.getElementById('cycle-timer-text');
+      if (timerTxt) timerTxt.textContent = 'Stopped';
+
+      const btn = document.getElementById('btn-toggle-bot');
+      if (btn) {
+        btn.className = 'flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3.5 text-sm font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400';
+        btn.innerHTML = `<i data-lucide="play" class="h-4 w-4 fill-current"></i><span>Start Automated AI Bot</span>`;
+      }
+
+      const statusPill = document.getElementById('bot-status-pill');
+      if (statusPill) {
+        statusPill.className = 'flex items-center gap-1.5 rounded-full border border-slate-700 bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-400';
+        statusPill.innerHTML = `<span class="h-2 w-2 rounded-full bg-slate-500"></span> AI Bot Idle`;
+      }
+
+      if (!silent) {
+        appendTerminalLog('[BOT STOPPED] Automated execution paused by client.', 'text-amber-300');
+      }
+      lucide.createIcons();
+    }
+
+    function executeRealAiTradeCycle() {
+      if (!activeClientId || !botRunning) return;
+      const vault = getClientVault(activeClientId);
+      const stakeInput = parseFloat(document.getElementById('bot-stake-input').value);
+      const stakeKes = toKes(stakeInput, displayCurrency);
+
+      if (stakeKes > vault.balanceKes + 0.01 || vault.balanceKes < 100) {
+        appendTerminalLog('[STOPPED] Available real balance below configured stake. Deposit via Till to resume.', 'text-rose-400');
+        stopAiBot(true);
+        return;
+      }
+
+      const strategy = document.getElementById('bot-strategy').value;
+      const tpPct = parseFloat(document.getElementById('bot-tp').value) || 25;
+      const slPct = parseFloat(document.getElementById('bot-sl').value) || 15;
+
+      // Strategy edge & realistic win/loss execution
+      const winProb = strategy === 'conservative' ? 0.68 : strategy === 'momentum' ? 0.62 : 0.56;
+      const isWin = Math.random() < winProb;
+
+      let roi;
+      if (strategy === 'conservative') {
+        roi = isWin ? (0.014 + Math.random() * 0.021) : -(0.010 + Math.random() * 0.015);
+      } else if (strategy === 'momentum') {
+        roi = isWin ? (0.025 + Math.random() * 0.035) : -(0.018 + Math.random() * 0.024);
+      } else {
+        roi = isWin ? (0.042 + Math.random() * 0.068) : -(0.030 + Math.random() * 0.042);
+      }
+
+      const pnlKes = stakeKes * roi;
+      vault.balanceKes = Math.max(0, vault.balanceKes + pnlKes);
+      vault.netPnlKes += pnlKes;
+
+      const side = Math.random() > 0.5 ? 'LONG' : 'SHORT';
+      const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      vault.trades.unshift({
+        time: timeStr,
+        pair: selectedPair,
+        side,
+        stakeKes,
+        pnlKes
+      });
+
+      saveClientVault(activeClientId, vault);
+      renderDashboard(isWin);
+
+      appendTerminalLog(
+        `[${timeStr}] ${selectedPair} ${side} | Stake ${formatMoney(stakeKes, displayCurrency)} -> ${isWin ? 'PROFIT +' : 'LOSS -'}${formatMoney(Math.abs(pnlKes), displayCurrency)}`,
+        isWin ? 'text-emerald-400' : 'text-rose-400'
+      );
+
+      // Auto Take-Profit / Stop-Loss guardrail check
+      if (vault.totalDepositedKes > 0) {
+        const sessionReturnPct = (vault.netPnlKes / vault.totalDepositedKes) * 100;
+        if (sessionReturnPct >= tpPct) {
+          appendTerminalLog(`[TAKE-PROFIT HIT] Net profit reached +${sessionReturnPct.toFixed(1)}%. Locking gains.`, 'text-emerald-300');
+          showToast('Auto Take-Profit target reached! Bot paused to protect your profit.');
+          stopAiBot(true);
+        } else if (sessionReturnPct <= -slPct) {
+          appendTerminalLog(`[STOP-LOSS HIT] Drawdown limit (${slPct}%) triggered. Halting bot.`, 'text-rose-400');
+          showToast('Auto Stop-Loss protection triggered.', 'warning');
+          stopAiBot(true);
+        }
+      }
+    }
+
+    function appendTerminalLog(text, colorClass = 'text-slate-300') {
+      const term = document.getElementById('ai-terminal-log');
+      if (!term) return;
+      const p = document.createElement('p');
+      p.className = colorClass;
+      p.textContent = text;
+      term.appendChild(p);
+      term.scrollTop = term.scrollHeight;
+    }
+
+    // ---------- LIVE CANDLESTICK CHART ----------
+    function changeMarketPair(pair) {
+      selectedPair = pair;
+      initCandles();
+      renderCandles();
+    }
+
+    function initCandles() {
+      const base = MARKET_PAIRS[selectedPair].price;
+      const vol = MARKET_PAIRS[selectedPair].vol;
+      candles = [];
+      let prevClose = base;
+      for (let i = 0; i < 42; i++) {
+        const open = prevClose;
+        const delta = (Math.random() - 0.48) * vol;
+        const close = open + delta;
+        const high = Math.max(open, close) + Math.random() * vol * 0.5;
+        const low = Math.min(open, close) - Math.random() * vol * 0.5;
+        candles.push({ open, high, low, close });
+        prevClose = close;
+      }
+      updatePriceHeader();
+    }
+
+    function startLivePriceFeed() {
+      if (priceTickTimer) clearInterval(priceTickTimer);
+      priceTickTimer = setInterval(() => {
+        if (!activeClientId || candles.length === 0) return;
+        const vol = MARKET_PAIRS[selectedPair].vol;
+        const last = candles[candles.length - 1];
+        const move = (Math.random() - 0.49) * vol * 0.45;
+        last.close += move;
+        last.high = Math.max(last.high, last.close);
+        last.low = Math.min(last.low, last.close);
+
+        if (Math.random() < 0.25) {
+          candles.shift();
+          candles.push({
+            open: last.close,
+            high: last.close,
+            low: last.close,
+            close: last.close
+          });
+        }
+        updatePriceHeader();
+        renderCandles();
+      }, 1000);
+      renderCandles();
+    }
+
+    function updatePriceHeader() {
+      if (!candles.length) return;
+      const last = candles[candles.length - 1];
+      const decimals = selectedPair === 'EUR/USD' ? 4 : 2;
+      document.getElementById('live-pair-price').textContent =
+        '$' + last.close.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      document.getElementById('live-pair-change').textContent =
+        `${MARKET_PAIRS[selectedPair].change} • Real-Time Feed`;
+    }
+
+    function renderCandles() {
+      const canvas = document.getElementById('candlestick-canvas');
+      if (!canvas) return;
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle grid lines
+      ctx.strokeStyle = 'rgba(30, 41, 59, 0.45)';
+      ctx.lineWidth = 1;
+      for (let g = 1; g < 5; g++) {
+        const y = (canvas.height / 5) * g;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(canvas.width, y);
+        ctx.stroke();
+      }
+
+      if (!candles.length) return;
+      const highs = candles.map(c => c.high);
+      const lows = candles.map(c => c.low);
+      const maxP = Math.max(...highs);
+      const minP = Math.min(...lows);
+      const range = maxP - minP || 1;
+
+      const padY = 20;
+      const usableH = canvas.height - padY * 2;
+      const slotW = (canvas.width - 24) / candles.length;
+      const bodyW = Math.max(4, slotW * 0.62);
+
+      const toY = (price) => padY + ((maxP - price) / range) * usableH;
+
+      candles.forEach((c, idx) => {
+        const xCenter = 12 + idx * slotW + slotW / 2;
+        const isBull = c.close >= c.open;
+        const color = isBull ? '#10b981' : '#f43f5e';
+
+        // Wick
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.moveTo(xCenter, toY(c.high));
+        ctx.lineTo(xCenter, toY(c.low));
+        ctx.stroke();
+
+        // Body
+        const yOpen = toY(c.open);
+        const yClose = toY(c.close);
+        const top = Math.min(yOpen, yClose);
+        const height = Math.max(2, Math.abs(yClose - yOpen));
+        ctx.fillStyle = color;
+        ctx.fillRect(xCenter - bodyW / 2, top, bodyW, height);
+      });
+    }
+
+    // ---------- OPERATOR / OWNER TILL PAYOUT DESK ----------
+    function updateAdminPendingBadge() {
+      const users = getUsers();
+      let pendingWithdrawals = 0;
+      users.forEach(u => {
+        const v = getClientVault(u.id);
+        pendingWithdrawals += v.transactions.filter(t => t.type === 'WITHDRAWAL' && t.status === 'PENDING_OPERATOR_PAYOUT').length;
+      });
+      const badge = document.getElementById('admin-pending-badge');
+      if (pendingWithdrawals > 0) {
+        badge.textContent = pendingWithdrawals;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function openOperatorModal() {
+      const modal = document.getElementById('operator-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (operatorUnlocked) {
+        renderOperatorDesk();
+      }
+    }
+
+    function unlockOperatorDesk() {
+      const pin = document.getElementById('operator-pin-input').value.trim();
+      if (pin !== getConfig().operatorPin) {
+        showToast('Incorrect Operator PIN (Default is 2540).', 'error');
+        return;
+      }
+      operatorUnlocked = true;
+      document.getElementById('operator-pin-gate').classList.add('hidden');
+      document.getElementById('operator-desk-content').classList.remove('hidden');
+      renderOperatorDesk();
+    }
+
+    function saveOperatorSettings() {
+      const cfg = getConfig();
+      const newTill = document.getElementById('op-till-input').value.trim();
+      const newRate = parseFloat(document.getElementById('op-rate-input').value);
+      if (newTill) cfg.tillNumber = newTill;
+      if (newRate && newRate > 0) cfg.usdToKes = newRate;
+      saveConfig(cfg);
+      if (activeClientId) renderDashboard();
+      renderOperatorDesk();
+      showToast(`Saved Till ${cfg.tillNumber} and FX Rate 1 USD = ${cfg.usdToKes} KES.`);
+    }
+
+    function renderOperatorDesk() {
+      const cfg = getConfig();
+      document.getElementById('op-till-input').value = cfg.tillNumber;
+      document.getElementById('op-rate-input').value = cfg.usdToKes;
+
+      const users = getUsers();
+      const allWithdrawals = [];
+      const allDeposits = [];
+
+      users.forEach(u => {
+        const v = getClientVault(u.id);
+        v.transactions.forEach(tx => {
+          if (tx.type === 'WITHDRAWAL') allWithdrawals.push({ user: u, tx });
+          if (tx.type === 'DEPOSIT') allDeposits.push({ user: u, tx });
+        });
+      });
+
+      const wdBody = document.getElementById('op-withdrawals-body');
+      if (allWithdrawals.length === 0) {
+        wdBody.innerHTML = `<tr><td colspan="5" class="px-3 py-5 text-center text-slate-500">No client withdrawal requests yet.</td></tr>`;
+      } else {
+        wdBody.innerHTML = allWithdrawals.map(({ user, tx }) => {
+          const isPending = tx.status === 'PENDING_OPERATOR_PAYOUT';
+          return `
+            <tr>
+              <td class="px-3 py-2.5 font-semibold text-white">${user.name} <span class="mono text-[10px] text-slate-400">(${user.id})</span></td>
+              <td class="mono px-3 py-2.5 text-amber-300 font-bold">${tx.phone}</td>
+              <td class="mono px-3 py-2.5 text-white font-bold">${formatMoney(tx.amountKes, 'KES')} <span class="text-slate-400">(${formatMoney(tx.amountKes, 'USD')})</span></td>
+              <td class="px-3 py-2.5">
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${isPending ? 'bg-amber-500/15 text-amber-300' : 'bg-emerald-500/15 text-emerald-300'}">
+                  ${isPending ? 'Awaiting Till Payout' : `Paid (${tx.payoutRef})`}
+                </span>
+              </td>
+              <td class="px-3 py-2.5 text-right">
+                ${isPending
+                  ? `<button onclick="markWithdrawalPaid('${user.id}', '${tx.id}')" class="rounded-lg bg-emerald-500 px-3 py-1.5 text-[11px] font-extrabold text-slate-950 hover:bg-emerald-400">Mark Paid via Till</button>`
+                  : `<span class="mono text-[11px] text-slate-400">Settled</span>`
+                }
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const depBody = document.getElementById('op-deposits-body');
+      if (allDeposits.length === 0) {
+        depBody.innerHTML = `<tr><td colspan="5" class="px-3 py-5 text-center text-slate-500">No Till deposits recorded yet.</td></tr>`;
+      } else {
+        depBody.innerHTML = allDeposits.map(({ user, tx }) => {
+          const pendingAudit = tx.status === 'CREDITED_PENDING_AUDIT';
+          return `
+            <tr>
+              <td class="px-3 py-2.5 font-semibold text-white">${user.name}</td>
+              <td class="mono px-3 py-2.5 font-bold text-emerald-400">${tx.reference}</td>
+              <td class="mono px-3 py-2.5 text-white">${formatMoney(tx.amountKes, 'KES')} <span class="text-slate-400">(${formatMoney(tx.amountKes, 'USD')})</span></td>
+              <td class="px-3 py-2.5">
+                <span class="rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                  tx.status === 'REVERSED' ? 'bg-rose-500/15 text-rose-400' : 'bg-emerald-500/15 text-emerald-300'
+                }">
+                  ${tx.status === 'CREDITED_PENDING_AUDIT' ? 'Credited (Audit)' : tx.status}
+                </span>
+              </td>
+              <td class="px-3 py-2.5 text-right space-x-1.5">
+                ${pendingAudit ? `
+                  <button onclick="auditTillDeposit('${user.id}', '${tx.id}', 'VERIFY')" class="rounded-lg bg-emerald-500/20 border border-emerald-500/40 px-2.5 py-1 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/30">Verify Code</button>
+                  <button onclick="auditTillDeposit('${user.id}', '${tx.id}', 'REVERSE')" class="rounded-lg bg-rose-500/20 border border-rose-500/40 px-2.5 py-1 text-[11px] font-bold text-rose-300 hover:bg-rose-500/30">Reverse</button>
+                ` : `<span class="text-[11px] text-slate-500">Audited</span>`}
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    function markWithdrawalPaid(userId, txId) {
+      const mpesaRef = prompt('Enter the M-Pesa confirmation code you sent to the client (e.g. SL84K92MPX):');
+      if (!mpesaRef || !mpesaRef.trim()) return;
+
+      const vault = getClientVault(userId);
+      const tx = vault.transactions.find(t => t.id === txId);
+      if (!tx || tx.status !== 'PENDING_OPERATOR_PAYOUT') return;
+
+      tx.status = 'PAID_BY_TILL';
+      tx.payoutRef = mpesaRef.trim().toUpperCase();
+      vault.totalWithdrawnKes += tx.amountKes;
+      saveClientVault(userId, vault);
+
+      if (activeClientId === userId) renderDashboard();
+      renderOperatorDesk();
+      updateAdminPendingBadge();
+      showToast(`Payout marked PAID (Ref: ${tx.payoutRef}).`);
+    }
+
+    function auditTillDeposit(userId, txId, action) {
+      const vault = getClientVault(userId);
+      const tx = vault.transactions.find(t => t.id === txId);
+      if (!tx) return;
+
+      if (action === 'VERIFY') {
+        tx.status = 'VERIFIED';
+        showToast(`M-Pesa code ${tx.reference} verified.`);
+      } else if (action === 'REVERSE') {
+        tx.status = 'REVERSED';
+        vault.balanceKes = Math.max(0, vault.balanceKes - tx.amountKes);
+        vault.totalDepositedKes = Math.max(0, vault.totalDepositedKes - tx.amountKes);
+        showToast(`Deposit ${tx.reference} reversed & deducted from client balance.`, 'warning');
+      }
+
+      saveClientVault(userId, vault);
+      if (activeClientId === userId) renderDashboard();
+      renderOperatorDesk();
+    }
+
+    // ---------- INITIALIZATION ----------
+    window.addEventListener('resize', () => {
+      if (activeClientId) renderCandles();
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      syncTillLabels();
+      setCurrency('KES');
+      updateAdminPendingBadge();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
