@@ -132,7 +132,7 @@
         </h1>
 
         <p class="text-sm leading-relaxed text-slate-400 sm:text-base">
-          Enter your deposit amount and phone number for an instant M-Pesa PIN prompt straight to Till <span class="mono font-bold text-emerald-400">1957147</span>. Your dashboard balance updates automatically upon verification in <strong class="text-slate-200">KES</strong> or <strong class="text-slate-200">USD</strong>.
+          Enter your deposit amount and phone number for an instant M-Pesa PIN prompt straight to Till <span class="mono font-bold text-emerald-400">1957147</span>. Your dashboard balance updates automatically upon Safaricom confirmation in <strong class="text-slate-200">KES</strong> or <strong class="text-slate-200">USD</strong>.
         </p>
 
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 pt-2">
@@ -144,7 +144,7 @@
           <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
             <i data-lucide="smartphone" class="mb-2 h-4 w-4 text-emerald-400"></i>
             <p class="text-xs font-bold text-white">Direct Phone Prompt</p>
-            <p class="mt-1 text-[11px] text-slate-400">No manual Till steps—enter amount & phone to trigger M-Pesa PIN prompt.</p>
+            <p class="mt-1 text-[11px] text-slate-400">Live Safaricom STK Push triggers the M-Pesa PIN screen directly on your handset.</p>
           </div>
           <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3.5">
             <i data-lucide="arrow-left-right" class="mb-2 h-4 w-4 text-emerald-400"></i>
@@ -350,7 +350,7 @@
           <div class="mt-4">
             <div class="mb-1.5 flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">AI Execution Telemetry</span>
-              <span class="mono text-[10px] text-slate-500">Real-Money Settlement Engine v4.4</span>
+              <span class="mono text-[10px] text-slate-500">Real-Money Settlement Engine v4.5</span>
             </div>
             <div id="ai-terminal-log" class="mono h-28 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs leading-relaxed text-slate-300 space-y-1">
               <p class="text-slate-500">[SYSTEM] Isolated client vault initialized. Tap Deposit via M-Pesa to trigger phone prompt.</p>
@@ -483,7 +483,7 @@
     </div>
   </main>
 
-  <!-- ==================== MODAL 1: DIRECT M-PESA EXPRESS (STK PUSH) DEPOSIT ==================== -->
+  <!-- ==================== MODAL 1: DIRECT M-PESA EXPRESS (LIVE STK PUSH) DEPOSIT ==================== -->
   <div id="deposit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
     <div class="w-full max-w-md rounded-2xl border border-slate-800 bg-[#0d1526] p-6 shadow-2xl">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
@@ -493,7 +493,7 @@
           </span>
           <div>
             <h3 class="text-base font-bold text-white">M-Pesa Express Deposit</h3>
-            <p class="text-[11px] text-slate-400">Direct phone PIN prompt &rarr; Instant dashboard credit</p>
+            <p class="text-[11px] text-slate-400">Real phone PIN prompt &rarr; Automatic dashboard credit</p>
           </div>
         </div>
         <button onclick="closeDepositModal()" class="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white">
@@ -501,7 +501,7 @@
         </button>
       </div>
 
-      <!-- STEP 1: Enter Amount & Phone Number Only (Triggers Direct Phone Prompt) -->
+      <!-- STEP 1: Enter Amount & Phone Number Only (Triggers Live Safaricom STK Push) -->
       <form id="stk-request-form" onsubmit="triggerDirectMpesaPrompt(event)" class="mt-4 space-y-4">
         <div class="grid grid-cols-3 gap-2.5">
           <div class="col-span-2">
@@ -534,40 +534,35 @@
         </button>
       </form>
 
-      <!-- STEP 2: Automatic Phone PIN Verification Prompt -->
+      <!-- STEP 2: Real-Time Safaricom Handset Confirmation Panel -->
       <div id="stk-pin-prompt-panel" class="hidden mt-4 space-y-4">
-        <div class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4">
-          <div class="flex items-center gap-3">
-            <span class="relative flex h-3 w-3 live-dot"><span class="h-3 w-3 rounded-full bg-emerald-400"></span></span>
+        <div id="stk-status-card" class="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4">
+          <div class="flex items-start gap-3">
+            <span class="relative mt-1 flex h-3 w-3 shrink-0 live-dot"><span class="h-3 w-3 rounded-full bg-emerald-400"></span></span>
             <div>
-              <p class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">M-Pesa PIN Prompt Sent to Phone</p>
-              <p class="mt-0.5 text-xs text-slate-200">
-                Check <strong id="stk-target-phone" class="mono text-white"></strong> and enter your M-Pesa PIN to authorize <strong id="stk-charge-kes" class="mono text-emerald-300"></strong> to Till <strong id="stk-target-till" class="mono text-white">1957147</strong>.
+              <p id="stk-headline" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">Check Your Phone Now</p>
+              <p class="mt-1 text-xs leading-relaxed text-slate-200">
+                An official M-Pesa prompt has been sent to <strong id="stk-target-phone" class="mono text-white"></strong>. Enter your M-Pesa PIN on your phone to authorize <strong id="stk-charge-kes" class="mono text-emerald-300"></strong> to Till <strong id="stk-target-till" class="mono text-white">1957147</strong>.
               </p>
             </div>
           </div>
-          <p id="stk-gateway-status" class="mono mt-2.5 rounded-lg bg-slate-950/90 px-2.5 py-1.5 text-[11px] text-emerald-300">
-            Waiting for M-Pesa PIN confirmation...
-          </p>
+          <div class="mt-3 flex items-center justify-between rounded-lg bg-slate-950/90 px-3 py-2">
+            <span id="stk-gateway-status" class="mono text-[11px] text-emerald-300">
+              Waiting for Safaricom M-Pesa confirmation...
+            </span>
+            <span id="stk-poll-timer" class="mono text-[11px] font-bold text-slate-400">0s</span>
+          </div>
         </div>
 
-        <form onsubmit="confirmMpesaPinPrompt(event)" class="space-y-3.5">
-          <div>
-            <label class="mb-1.5 block text-center text-xs font-semibold text-slate-300">Enter 4-Digit M-Pesa PIN to Verify Deposit</label>
-            <input id="stk-mpesa-pin" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="• • • •"
-              class="mono mx-auto block w-44 rounded-xl border border-emerald-500/50 bg-slate-950 px-4 py-3 text-center text-2xl font-extrabold tracking-[0.5em] text-white focus:border-emerald-400 focus:outline-none" />
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5">
-            <button type="button" onclick="resetDepositModalStep()" class="rounded-xl border border-slate-700 bg-slate-900 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800">
-              Change Number
-            </button>
-            <button type="submit" class="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400">
-              <i data-lucide="check-circle-2" class="h-4 w-4"></i>
-              <span>Verify PIN &amp; Credit</span>
-            </button>
-          </div>
-        </form>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="resetDepositModalStep()" class="rounded-xl border border-slate-700 bg-slate-900 py-2.5 text-xs font-bold text-slate-300 hover:bg-slate-800">
+            Cancel / Change Number
+          </button>
+          <button type="button" id="btn-recheck-stk" onclick="checkLiveStkStatusNow()" class="flex items-center justify-center gap-1.5 rounded-xl bg-emerald-500 py-2.5 text-xs font-extrabold text-slate-950 shadow-lg shadow-emerald-500/20 hover:bg-emerald-400">
+            <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>
+            <span>Verify Payment Now</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -661,8 +656,8 @@
             <input id="op-rate-input" type="number" step="0.01" class="mono w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-sm font-bold text-white" />
           </div>
           <div class="sm:col-span-5">
-            <label class="mb-1 block text-[11px] font-semibold text-slate-400">Live Daraja STK Push URL (Optional)</label>
-            <input id="op-stk-url-input" type="url" placeholder="https://your-api.vercel.app/api/mpesa-stk"
+            <label class="mb-1 block text-[11px] font-semibold text-slate-400">Live Daraja STK Push Endpoint</label>
+            <input id="op-stk-url-input" type="text" placeholder="/api/mpesa-stk"
               class="mono w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200 placeholder-slate-600" />
           </div>
           <div class="flex items-end sm:col-span-2">
@@ -734,6 +729,8 @@
     let cycleProgress = 0;
     let operatorUnlocked = false;
     let pendingStkDeposit = null;
+    let stkPollInterval = null;
+    let stkSecondsElapsed = 0;
 
     const MARKET_PAIRS = {
       'BTC/USD': { price: 94280.50, vol: 145, change: '+1.84%' },
@@ -751,7 +748,7 @@
         tillNumber: '1957147',
         usdToKes: 129.50,
         operatorPin: '2540',
-        stkEndpointUrl: ''
+        stkEndpointUrl: '/api/mpesa-stk'
       }, saved || {});
     }
 
@@ -820,7 +817,7 @@
       setTimeout(() => {
         el.style.opacity = '0';
         setTimeout(() => el.remove(), 300);
-      }, 3600);
+      }, 4000);
     }
 
     function syncTillLabels() {
@@ -940,6 +937,7 @@
 
     function startIsolatedClientSession(user) {
       stopAiBot(true);
+      stopStkPolling();
       activeClientId = user.id;
       pendingStkDeposit = null;
 
@@ -965,6 +963,7 @@
 
     function logoutClient() {
       stopAiBot(true);
+      stopStkPolling();
       if (priceTickTimer) clearInterval(priceTickTimer);
 
       activeClientId = null;
@@ -1102,7 +1101,7 @@
       updateAdminPendingBadge();
     }
 
-    // ---------- DIRECT M-PESA EXPRESS (STK PUSH) DEPOSIT FLOW ----------
+    // ---------- DIRECT M-PESA EXPRESS (LIVE SAFARICOM STK PUSH) FLOW ----------
     function openDepositModal() {
       if (!activeClientId) return;
       const user = getUsers().find(u => u.id === activeClientId);
@@ -1122,11 +1121,25 @@
       closeModal('deposit-modal');
     }
 
+    function stopStkPolling() {
+      if (stkPollInterval) {
+        clearInterval(stkPollInterval);
+        stkPollInterval = null;
+      }
+      stkSecondsElapsed = 0;
+    }
+
     function resetDepositModalStep() {
+      stopStkPolling();
       pendingStkDeposit = null;
+      const sendBtn = document.getElementById('btn-send-stk');
+      if (sendBtn) {
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = `<i data-lucide="smartphone-nfc" class="h-4 w-4 stroke-[2.5]"></i><span>Send M-Pesa Prompt to Phone</span>`;
+      }
       document.getElementById('stk-request-form').classList.remove('hidden');
       document.getElementById('stk-pin-prompt-panel').classList.add('hidden');
-      document.getElementById('stk-mpesa-pin').value = '';
+      lucide.createIcons();
     }
 
     function updateDepositConversionPreview() {
@@ -1147,67 +1160,145 @@
 
       if (!amt || amt <= 0 || !phone) return;
 
-      const amountKes = toKes(amt, curr);
+      const amountKes = Math.max(1, Math.round(toKes(amt, curr)));
       const cfg = getConfig();
+      const endpoint = cfg.stkEndpointUrl || '/api/mpesa-stk';
 
-      pendingStkDeposit = {
-        amountKes,
-        phone,
-        tillNumber: cfg.tillNumber
-      };
+      const sendBtn = document.getElementById('btn-send-stk');
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = `<i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i><span>Contacting Safaricom M-Pesa...</span>`;
+      lucide.createIcons();
 
-      // Immediately switch to phone PIN prompt state (zero manual steps)
-      document.getElementById('stk-target-phone').textContent = phone;
-      document.getElementById('stk-charge-kes').textContent = formatMoney(amountKes, 'KES');
-      document.getElementById('stk-target-till').textContent = cfg.tillNumber;
-      document.getElementById('stk-request-form').classList.add('hidden');
-      document.getElementById('stk-pin-prompt-panel').classList.remove('hidden');
-      document.getElementById('stk-mpesa-pin').focus();
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            phone,
+            amount: amountKes,
+            tillNumber: cfg.tillNumber,
+            clientId: activeClientId
+          })
+        });
 
-      const statusEl = document.getElementById('stk-gateway-status');
-      statusEl.textContent = `STK Push sent to ${phone} -> Waiting for M-Pesa PIN...`;
+        const data = await response.json();
 
-      appendTerminalLog(
-        `[M-PESA PROMPT] Sent STK Push for ${formatMoney(amountKes, 'KES')} to ${phone} (Till ${cfg.tillNumber}).`,
-        'text-emerald-300'
-      );
-
-      // If operator configured a live Daraja STK Push backend URL, dispatch the request automatically
-      if (cfg.stkEndpointUrl) {
-        try {
-          await fetch(cfg.stkEndpointUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              phone,
-              amount: Math.round(amountKes),
-              tillNumber: cfg.tillNumber,
-              clientId: activeClientId
-            })
-          });
-          statusEl.textContent = `Live Daraja prompt dispatched to ${phone}. Enter PIN to confirm.`;
-        } catch (err) {
-          statusEl.textContent = `Prompt active on ${phone}. Enter your 4-digit M-Pesa PIN below.`;
+        if (!response.ok || !data.CheckoutRequestID) {
+          throw new Error(data.error || data.errorMessage || 'Failed to send M-Pesa prompt. Check phone number and try again.');
         }
-      }
 
-      showToast(`M-Pesa PIN prompt sent to ${phone}.`);
+        pendingStkDeposit = {
+          checkoutRequestId: data.CheckoutRequestID,
+          amountKes,
+          phone,
+          tillNumber: cfg.tillNumber
+        };
+
+        // Switch UI to Waiting for Real Phone PIN Confirmation
+        document.getElementById('stk-target-phone').textContent = phone;
+        document.getElementById('stk-charge-kes').textContent = formatMoney(amountKes, 'KES');
+        document.getElementById('stk-target-till').textContent = cfg.tillNumber;
+        document.getElementById('stk-headline').textContent = 'Check Your Phone Now';
+        document.getElementById('stk-gateway-status').textContent = 'Waiting for M-Pesa PIN on handset...';
+        document.getElementById('stk-poll-timer').textContent = '0s';
+
+        document.getElementById('stk-request-form').classList.add('hidden');
+        document.getElementById('stk-pin-prompt-panel').classList.remove('hidden');
+
+        appendTerminalLog(
+          `[M-PESA LIVE PROMPT] Safaricom STK Push sent to ${phone} for ${formatMoney(amountKes, 'KES')} (Till ${cfg.tillNumber}).`,
+          'text-emerald-300'
+        );
+        showToast(`M-Pesa prompt sent to ${phone}! Enter your PIN on your phone.`);
+
+        // Start automatic polling every 3 seconds until Safaricom confirms PIN entry
+        startStkPolling();
+      } catch (err) {
+        sendBtn.disabled = false;
+        sendBtn.innerHTML = `<i data-lucide="smartphone-nfc" class="h-4 w-4 stroke-[2.5]"></i><span>Send M-Pesa Prompt to Phone</span>`;
+        lucide.createIcons();
+        showToast(err.message, 'error');
+        appendTerminalLog(`[M-PESA ERROR] ${err.message}`, 'text-rose-400');
+      }
     }
 
-    function confirmMpesaPinPrompt(e) {
-      e.preventDefault();
+    function startStkPolling() {
+      stopStkPolling();
+      stkSecondsElapsed = 0;
+
+      stkPollInterval = setInterval(async () => {
+        stkSecondsElapsed += 3;
+        const timerEl = document.getElementById('stk-poll-timer');
+        if (timerEl) timerEl.textContent = `${stkSecondsElapsed}s`;
+
+        if (stkSecondsElapsed > 90) {
+          stopStkPolling();
+          const statusEl = document.getElementById('stk-gateway-status');
+          if (statusEl) statusEl.textContent = 'Prompt timed out. Tap "Verify Payment Now" if you already entered your PIN.';
+          return;
+        }
+
+        await checkLiveStkStatusNow(true);
+      }, 3000);
+    }
+
+    async function checkLiveStkStatusNow(silent = false) {
       if (!activeClientId || !pendingStkDeposit) return;
 
-      const pin = document.getElementById('stk-mpesa-pin').value.trim();
-      if (!/^\d{4}$/.test(pin)) {
-        showToast('Enter your 4-digit M-Pesa PIN to verify the deposit.', 'error');
-        return;
+      const statusEl = document.getElementById('stk-gateway-status');
+      if (!silent && statusEl) {
+        statusEl.textContent = 'Checking Safaricom transaction status...';
       }
 
-      const { amountKes, phone, tillNumber } = pendingStkDeposit;
-      const receiptCode = 'STK' + Math.random().toString(36).substring(2, 9).toUpperCase();
+      try {
+        const res = await fetch('/api/stk-status', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            checkoutRequestId: pendingStkDeposit.checkoutRequestId
+          })
+        });
 
+        const data = await res.json();
+
+        // ResultCode "0" means Safaricom confirmed the user entered their M-Pesa PIN and paid!
+        if (String(data.ResultCode) === '0') {
+          const receiptCode = data.MpesaReceiptNumber || ('STK' + Date.now().toString(36).toUpperCase());
+          finalizeVerifiedMpesaDeposit(receiptCode);
+          return;
+        }
+
+        // Still waiting for user to enter PIN on handset (Safaricom returns 500.001.1001 while pending)
+        if (data.status === 'PENDING') {
+          if (!silent && statusEl) {
+            statusEl.textContent = 'Still waiting for M-Pesa PIN entry on your phone...';
+          }
+          return;
+        }
+
+        // User canceled (1032), wrong PIN, or insufficient M-Pesa balance
+        stopStkPolling();
+        const reason = data.ResultDesc || 'M-Pesa payment was canceled or declined.';
+        if (statusEl) {
+          statusEl.textContent = reason;
+          statusEl.className = 'mono text-[11px] text-rose-400';
+        }
+        showToast(reason, 'error');
+        appendTerminalLog(`[M-PESA DECLINED] ${reason}`, 'text-rose-400');
+      } catch (err) {
+        if (!silent && statusEl) {
+          statusEl.textContent = 'Retrying connection to Safaricom...';
+        }
+      }
+    }
+
+    function finalizeVerifiedMpesaDeposit(receiptCode) {
+      if (!activeClientId || !pendingStkDeposit) return;
+      stopStkPolling();
+
+      const { amountKes, phone, tillNumber } = pendingStkDeposit;
       const vault = getClientVault(activeClientId);
+
       vault.balanceKes += amountKes;
       vault.totalDepositedKes += amountKes;
       vault.transactions.unshift({
@@ -1232,12 +1323,12 @@
       }
 
       appendTerminalLog(
-        `[PIN VERIFIED • CREDITED] +${formatMoney(amountKes, displayCurrency)} received from ${phone} (Ref: ${receiptCode}). Dashboard balance updated.`,
+        `[M-PESA CONFIRMED • CREDITED] +${formatMoney(amountKes, displayCurrency)} received from ${phone} (Receipt: ${receiptCode}).`,
         'text-emerald-400'
       );
 
       renderDashboard(true);
-      showToast(`M-Pesa PIN verified! ${formatMoney(amountKes, displayCurrency)} credited to your balance.`);
+      showToast(`M-Pesa confirmed (${receiptCode})! ${formatMoney(amountKes, displayCurrency)} added to your balance.`);
     }
 
     // ---------- WITHDRAWAL TO M-PESA ----------
@@ -1641,7 +1732,7 @@
       const newStkUrl = document.getElementById('op-stk-url-input').value.trim();
       if (newTill) cfg.tillNumber = newTill;
       if (newRate && newRate > 0) cfg.usdToKes = newRate;
-      cfg.stkEndpointUrl = newStkUrl;
+      cfg.stkEndpointUrl = newStkUrl || '/api/mpesa-stk';
       saveConfig(cfg);
       if (activeClientId) renderDashboard();
       renderOperatorDesk();
@@ -1652,7 +1743,7 @@
       const cfg = getConfig();
       document.getElementById('op-till-input').value = cfg.tillNumber;
       document.getElementById('op-rate-input').value = cfg.usdToKes;
-      document.getElementById('op-stk-url-input').value = cfg.stkEndpointUrl || '';
+      document.getElementById('op-stk-url-input').value = cfg.stkEndpointUrl || '/api/mpesa-stk';
 
       const users = getUsers();
       const allWithdrawals = [];
